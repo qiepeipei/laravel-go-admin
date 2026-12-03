@@ -1,11 +1,25 @@
 import { router, useForm } from '@inertiajs/react';
-import { ChevronDown, ChevronRight, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FolderPlus, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, Fragment, useState } from 'react';
 
 import { AVAILABLE_ICON_NAMES, IconView } from '@/components/admin/IconView';
-import { Badge, Button, Card, CardContent, FieldError, Input, Label, Modal, Select } from '@/components/ui/primitives';
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    EmptyState,
+    FieldError,
+    Input,
+    Label,
+    Modal,
+    Select,
+    Switch,
+} from '@/components/ui/primitives';
 import { Can } from '@/hooks/use-admin';
 import AdminLayout from '@/layouts/AdminLayout';
+import { useI18n } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import type { AdminMenuNode, AdminStatus, MenuType } from '@/types/admin';
 
 interface ParentOption {
@@ -22,6 +36,7 @@ export default function MenusIndex({
     menuTree: AdminMenuNode[];
     parentOptions: ParentOption[];
 }) {
+    const { locale, t } = useI18n();
     const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<AdminMenuNode | null>(null);
@@ -109,14 +124,14 @@ export default function MenusIndex({
 
             return (
                 <Fragment key={node.id}>
-                    <tr className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">
+                    <tr className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/35">
                         <td className="py-3 pr-3">
                             <div className="flex items-center gap-2" style={{ paddingLeft: `${depth * 22}px` }}>
                                 {hasChildren ? (
                                     <button
                                         type="button"
                                         onClick={() => setCollapsed((prev) => ({ ...prev, [node.id]: !prev[node.id] }))}
-                                        className="cursor-pointer rounded p-0.5 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                        className="cursor-pointer rounded-md p-0.5 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
                                     >
                                         {isCollapsed ? (
                                             <ChevronRight className="size-4" />
@@ -127,21 +142,34 @@ export default function MenusIndex({
                                 ) : (
                                     <span className="inline-block w-5" />
                                 )}
-                                {node.icon && <IconView name={node.icon} className="size-4 text-zinc-500" />}
-                                <span className="font-medium text-zinc-900 dark:text-zinc-100">{node.title}</span>
+                                {node.icon && (
+                                    <span className="flex size-6 items-center justify-center rounded-md bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                        <IconView name={node.icon} className="size-3.5" />
+                                    </span>
+                                )}
+                                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {locale === 'en' && node.title_en ? node.title_en : node.title}
+                                </span>
+                                {node.title_en && locale === 'zh' && (
+                                    <span className="text-[11px] text-zinc-400">{node.title_en}</span>
+                                )}
                             </div>
                         </td>
                         <td className="px-3 py-3">
                             <Badge
                                 variant={
                                     node.type === 'directory'
-                                        ? 'secondary'
+                                        ? 'default'
                                         : node.type === 'menu'
-                                          ? 'outline'
+                                          ? 'secondary'
                                           : 'warning'
                                 }
                             >
-                                {node.type === 'directory' ? '目录' : node.type === 'menu' ? '菜单' : '按钮权限'}
+                                {node.type === 'directory'
+                                    ? t('目录', 'Directory')
+                                    : node.type === 'menu'
+                                      ? t('页面菜单', 'Menu')
+                                      : t('按钮权限', 'Button')}
                             </Badge>
                         </td>
                         <td className="px-3 py-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
@@ -149,17 +177,17 @@ export default function MenusIndex({
                         </td>
                         <td className="px-3 py-3">
                             {node.permission ? (
-                                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">
+                                <code className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                                     {node.permission}
                                 </code>
                             ) : (
                                 <span className="text-xs text-zinc-400">-</span>
                             )}
                         </td>
-                        <td className="px-3 py-3 text-xs text-zinc-500">{node.sort}</td>
+                        <td className="px-3 py-3 font-mono text-xs text-zinc-500">{node.sort}</td>
                         <td className="px-3 py-3">
-                            <Badge variant={node.status === 'active' ? 'success' : 'destructive'}>
-                                {node.status === 'active' ? '启用' : '禁用'}
+                            <Badge dot variant={node.status === 'active' ? 'success' : 'destructive'}>
+                                {node.status === 'active' ? t('启用', 'Active') : t('禁用', 'Disabled')}
                             </Badge>
                         </td>
                         <td className="py-3 pl-3 text-right">
@@ -167,15 +195,15 @@ export default function MenusIndex({
                                 {node.type !== 'button' && (
                                     <Can permission="admin.menus.create">
                                         <Button size="sm" variant="ghost" onClick={() => openCreate(node)}>
-                                            <FolderPlus className="size-3.5" />
-                                            子节点
+                                            <FolderPlus className="size-3.5 text-brand" />
+                                            {t('子节点', 'Child')}
                                         </Button>
                                     </Can>
                                 )}
                                 <Can permission="admin.menus.update">
                                     <Button size="sm" variant="ghost" onClick={() => openEdit(node)}>
                                         <Pencil className="size-3.5" />
-                                        编辑
+                                        {t('编辑', 'Edit')}
                                     </Button>
                                 </Can>
                                 <Can permission="admin.menus.delete">
@@ -183,7 +211,7 @@ export default function MenusIndex({
                                         size="sm"
                                         variant="ghost"
                                         onClick={() => setDeleting(node)}
-                                        className="text-red-600 hover:text-red-700 dark:text-red-400"
+                                        className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
                                     >
                                         <Trash2 className="size-3.5" />
                                     </Button>
@@ -198,44 +226,41 @@ export default function MenusIndex({
 
     return (
         <AdminLayout
-            title="菜单与权限"
-            breadcrumbs={[{ label: '系统权限' }, { label: '菜单与权限' }]}
+            title={t('菜单与权限树', 'Menus & Permission Tree')}
+            breadcrumbs={[{ label: t('系统权限', 'Access Control') }, { label: t('菜单与权限', 'Menus') }]}
             actions={
                 <Can permission="admin.menus.create">
                     <Button onClick={() => openCreate()}>
                         <Plus className="size-4" />
-                        新增根节点
+                        {t('新增根节点', 'New Root Node')}
                     </Button>
                 </Can>
             }
         >
             <Card>
                 <CardContent className="pt-5">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                                    <th className="py-3 pr-3 font-medium">节点名称</th>
-                                    <th className="px-3 py-3 font-medium">类型</th>
-                                    <th className="px-3 py-3 font-medium">前端路由路径</th>
-                                    <th className="px-3 py-3 font-medium">权限标识码</th>
-                                    <th className="px-3 py-3 font-medium">排序</th>
-                                    <th className="px-3 py-3 font-medium">状态</th>
-                                    <th className="py-3 pl-3 text-right font-medium">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                                {renderRows(menuTree)}
-                                {menuTree.length === 0 && (
-                                    <tr>
-                                        <td colSpan={7} className="py-10 text-center text-xs text-zinc-400">
-                                            暂无菜单权限配置
-                                        </td>
+                    {menuTree.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-zinc-200/80 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                                        <th className="py-3 pr-3 font-medium">{t('节点名称', 'Node Title')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('类型', 'Type')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('前端路由', 'Route Path')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('权限标识码', 'Permission Key')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('排序', 'Sort')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('状态', 'Status')}</th>
+                                        <th className="py-3 pl-3 text-right font-medium">{t('操作', 'Actions')}</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                                    {renderRows(menuTree)}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <EmptyState icon={FolderTree} title={t('暂无菜单权限配置', 'No menu nodes configured')} />
+                    )}
                 </CardContent>
             </Card>
 
@@ -243,14 +268,21 @@ export default function MenusIndex({
             <Modal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                title={editing ? `编辑权限节点 · ${editing.title}` : '新增菜单 / 按钮权限'}
-                description="目录用于组织侧边栏分组，菜单对应前端路由页面，按钮对应页面内的细粒度动作权限码。"
+                title={
+                    editing
+                        ? t(`编辑权限节点 · ${editing.title}`, `Edit Node · ${editing.title}`)
+                        : t('新增菜单 / 按钮权限', 'Create Menu or Button Node')
+                }
+                description={t(
+                    '目录用于组织侧边栏分组，菜单对应前端路由页面，按钮对应页面内的细粒度动作权限码。',
+                    'Directories group sidebar items, menus map to Inertia routes, and buttons control fine-grained actions.',
+                )}
                 maxWidth="max-w-xl"
             >
                 <form onSubmit={submitForm} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-parent">上级节点</Label>
+                            <Label htmlFor="m-parent">{t('上级节点', 'Parent Node')}</Label>
                             <Select
                                 id="m-parent"
                                 value={form.data.parent_id ?? ''}
@@ -258,13 +290,13 @@ export default function MenusIndex({
                                     form.setData('parent_id', e.target.value ? Number(e.target.value) : null)
                                 }
                             >
-                                <option value="">顶级根节点</option>
+                                <option value="">{t('顶级根节点', 'Top-Level Root')}</option>
                                 {parentOptions
                                     .filter((opt) => opt.id !== editing?.id)
                                     .map((opt) => (
                                         <option key={opt.id} value={opt.id}>
                                             {'　'.repeat(opt.depth)}
-                                            {opt.title} ({opt.type === 'directory' ? '目录' : '菜单'})
+                                            {opt.title} ({opt.type === 'directory' ? 'Dir' : 'Menu'})
                                         </option>
                                     ))}
                             </Select>
@@ -272,7 +304,7 @@ export default function MenusIndex({
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-type">节点类型</Label>
+                            <Label htmlFor="m-type">{t('节点类型', 'Node Type')}</Label>
                             <Select
                                 id="m-type"
                                 value={form.data.type}
@@ -285,9 +317,9 @@ export default function MenusIndex({
                                     }));
                                 }}
                             >
-                                <option value="directory">目录分组 (Directory)</option>
-                                <option value="menu">页面菜单 (Menu)</option>
-                                <option value="button">按钮权限 (Button)</option>
+                                <option value="directory">{t('目录分组 (Directory)', 'Directory')}</option>
+                                <option value="menu">{t('页面菜单 (Menu)', 'Page Menu')}</option>
+                                <option value="button">{t('按钮权限 (Button)', 'Action Button')}</option>
                             </Select>
                             <FieldError message={form.errors.type} />
                         </div>
@@ -295,7 +327,7 @@ export default function MenusIndex({
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-title">中文名称 (Title)</Label>
+                            <Label htmlFor="m-title">{t('中文名称 (Title)', 'Title (ZH)')}</Label>
                             <Input
                                 id="m-title"
                                 value={form.data.title}
@@ -306,7 +338,7 @@ export default function MenusIndex({
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-title-en">英文名称 (English Title)</Label>
+                            <Label htmlFor="m-title-en">{t('英文名称 (English Title)', 'Title (EN)')}</Label>
                             <Input
                                 id="m-title-en"
                                 value={form.data.title_en}
@@ -318,24 +350,24 @@ export default function MenusIndex({
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="m-perm">权限标识码 (Permission)</Label>
+                        <Label htmlFor="m-perm">{t('权限标识码 (Permission)', 'Permission Key')}</Label>
                         <Input
                             id="m-perm"
                             value={form.data.permission}
                             onChange={(e) => form.setData('permission', e.target.value)}
-                            placeholder="例如: admin.orders.export"
+                            placeholder="e.g. admin.orders.export"
                         />
                         <FieldError message={form.errors.permission} />
                     </div>
 
                     {form.data.type === 'menu' && (
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-path">前端路由路径 (Path)</Label>
+                            <Label htmlFor="m-path">{t('前端路由路径 (Path)', 'Route Path')}</Label>
                             <Input
                                 id="m-path"
                                 value={form.data.path}
                                 onChange={(e) => form.setData('path', e.target.value)}
-                                placeholder="例如: /admin/orders"
+                                placeholder="/admin/orders"
                             />
                             <FieldError message={form.errors.path} />
                         </div>
@@ -343,19 +375,20 @@ export default function MenusIndex({
 
                     {form.data.type !== 'button' && (
                         <div className="space-y-1.5">
-                            <Label>导航图标</Label>
-                            <div className="flex flex-wrap gap-1.5 rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800">
+                            <Label>{t('导航图标', 'Sidebar Icon')}</Label>
+                            <div className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
                                 {AVAILABLE_ICON_NAMES.map((iconName) => (
                                     <button
                                         key={iconName}
                                         type="button"
                                         onClick={() => form.setData('icon', iconName)}
                                         title={iconName}
-                                        className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-md border transition ${
+                                        className={cn(
+                                            'inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border transition-all',
                                             form.data.icon === iconName
-                                                ? 'border-zinc-900 bg-zinc-900 text-zinc-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                                                : 'border-transparent text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'
-                                        }`}
+                                                ? 'border-brand bg-brand text-brand-fg shadow-xs'
+                                                : 'border-transparent text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800',
+                                        )}
                                     >
                                         <IconView name={iconName} className="size-4" />
                                     </button>
@@ -364,9 +397,9 @@ export default function MenusIndex({
                         </div>
                     )}
 
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 items-end gap-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-sort">排序权重</Label>
+                            <Label htmlFor="m-sort">{t('排序权重', 'Sort Order')}</Label>
                             <Input
                                 id="m-sort"
                                 type="number"
@@ -375,36 +408,37 @@ export default function MenusIndex({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-visible">侧栏可见</Label>
-                            <Select
-                                id="m-visible"
-                                disabled={form.data.type === 'button'}
-                                value={form.data.visible ? 'true' : 'false'}
-                                onChange={(e) => form.setData('visible', e.target.value === 'true')}
-                            >
-                                <option value="true">显示</option>
-                                <option value="false">隐藏</option>
-                            </Select>
+                            <Label>{t('侧栏可见', 'Sidebar Visible')}</Label>
+                            <div className="flex h-9 items-center gap-2 rounded-lg border border-zinc-200/90 px-3 dark:border-zinc-800">
+                                <Switch
+                                    disabled={form.data.type === 'button'}
+                                    checked={form.data.visible}
+                                    onCheckedChange={(v) => form.setData('visible', v)}
+                                />
+                                <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                                    {form.data.visible ? t('显示', 'Visible') : t('隐藏', 'Hidden')}
+                                </span>
+                            </div>
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-status">状态</Label>
+                            <Label htmlFor="m-status">{t('状态', 'Status')}</Label>
                             <Select
                                 id="m-status"
                                 value={form.data.status}
                                 onChange={(e) => form.setData('status', e.target.value as AdminStatus)}
                             >
-                                <option value="active">启用</option>
-                                <option value="disabled">禁用</option>
+                                <option value="active">{t('启用', 'Active')}</option>
+                                <option value="disabled">{t('禁用', 'Disabled')}</option>
                             </Select>
                         </div>
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">
                         <Button variant="outline" onClick={() => setModalOpen(false)}>
-                            取消
+                            {t('取消', 'Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            {form.processing ? '保存中...' : '保存节点'}
+                            {form.processing ? t('保存中...', 'Saving...') : t('保存节点', 'Save Node')}
                         </Button>
                     </div>
                 </form>
@@ -413,16 +447,19 @@ export default function MenusIndex({
             <Modal
                 open={Boolean(deleting)}
                 onClose={() => setDeleting(null)}
-                title="确认删除节点"
-                description={`确定要删除「${deleting?.title}」吗？若该节点包含下级菜单或按钮，需先移除子节点。`}
+                title={t('确认删除节点', 'Delete Node')}
+                description={t(
+                    `确定要删除「${deleting?.title ?? ''}」吗？若该节点包含下级菜单或按钮，需先移除子节点。`,
+                    `Delete "${deleting?.title ?? ''}"? Child nodes must be removed first.`,
+                )}
                 maxWidth="max-w-md"
             >
                 <div className="flex justify-end gap-2 pt-2">
                     <Button variant="outline" onClick={() => setDeleting(null)}>
-                        取消
+                        {t('取消', 'Cancel')}
                     </Button>
                     <Button variant="destructive" onClick={confirmDelete}>
-                        确认删除
+                        {t('确认删除', 'Delete')}
                     </Button>
                 </div>
             </Modal>

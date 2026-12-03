@@ -3,9 +3,21 @@ import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { PermissionTree } from '@/components/admin/PermissionTree';
-import { Badge, Button, Card, CardContent, FieldError, Input, Label, Modal, Select } from '@/components/ui/primitives';
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    EmptyState,
+    FieldError,
+    Input,
+    Label,
+    Modal,
+    Select,
+} from '@/components/ui/primitives';
 import { Can } from '@/hooks/use-admin';
 import AdminLayout from '@/layouts/AdminLayout';
+import { useI18n } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/utils';
 import type { AdminMenuNode, AdminStatus } from '@/types/admin';
 
@@ -23,6 +35,7 @@ interface RoleItem {
 }
 
 export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; menuTree: AdminMenuNode[] }) {
+    const { t } = useI18n();
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<RoleItem | null>(null);
     const [deleting, setDeleting] = useState<RoleItem | null>(null);
@@ -91,98 +104,121 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
 
     return (
         <AdminLayout
-            title="角色管理"
-            breadcrumbs={[{ label: '系统权限' }, { label: '角色管理' }]}
+            title={t('角色与权限组', 'Roles & Permissions')}
+            breadcrumbs={[{ label: t('系统权限', 'Access Control') }, { label: t('角色管理', 'Roles') }]}
             actions={
                 <Can permission="admin.roles.create">
                     <Button onClick={openCreate}>
                         <Plus className="size-4" />
-                        新增角色
+                        {t('新增角色', 'New Role')}
                     </Button>
                 </Can>
             }
         >
             <Card>
                 <CardContent className="pt-5">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                                    <th className="py-3 pr-3 font-medium">角色名称</th>
-                                    <th className="px-3 py-3 font-medium">唯一标识 (Slug)</th>
-                                    <th className="px-3 py-3 font-medium">角色说明</th>
-                                    <th className="px-3 py-3 font-medium">关联成员</th>
-                                    <th className="px-3 py-3 font-medium">授权节点</th>
-                                    <th className="px-3 py-3 font-medium">状态</th>
-                                    <th className="px-3 py-3 font-medium">创建时间</th>
-                                    <th className="py-3 pl-3 text-right font-medium">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                                {roles.map((role) => (
-                                    <tr key={role.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">
-                                        <td className="py-3.5 pr-3 font-medium">
-                                            <div className="flex items-center gap-2">
-                                                <ShieldCheck className="size-4 text-zinc-500" />
-                                                <span>{role.name}</span>
-                                                {role.is_protected && (
-                                                    <Badge variant="default" className="gap-1">
-                                                        <Lock className="size-2.5" /> 内置
+                    {roles.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-zinc-200/80 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                                        <th className="py-3 pr-3 font-medium">{t('角色名称', 'Role Name')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('唯一标识 (Slug)', 'Slug')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('职责描述', 'Description')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('关联成员', 'Members')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('授权范围', 'Permissions')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('状态', 'Status')}</th>
+                                        <th className="px-3 py-3 font-medium">{t('创建时间', 'Created')}</th>
+                                        <th className="py-3 pl-3 text-right font-medium">{t('操作', 'Actions')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                                    {roles.map((role) => (
+                                        <tr
+                                            key={role.id}
+                                            className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/35"
+                                        >
+                                            <td className="py-3.5 pr-3 font-semibold text-zinc-900 dark:text-zinc-100">
+                                                <div className="flex items-center gap-2.5">
+                                                    <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                                                        <ShieldCheck className="size-4" />
+                                                    </span>
+                                                    <span>{role.name}</span>
+                                                    {role.is_protected && (
+                                                        <Badge variant="default" className="gap-1">
+                                                            <Lock className="size-2.5" /> {t('内置', 'System')}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-3 py-3.5">
+                                                <code className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                                    {role.slug}
+                                                </code>
+                                            </td>
+                                            <td className="max-w-xs truncate px-3 py-3.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                                {role.description || '-'}
+                                            </td>
+                                            <td className="px-3 py-3.5 text-xs font-medium">
+                                                {t(`${role.users_count} 人`, `${role.users_count} users`)}
+                                            </td>
+                                            <td className="px-3 py-3.5">
+                                                {role.is_protected ? (
+                                                    <Badge variant="default">
+                                                        {t('全量权限 (*)', 'Full Access (*)')}
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="secondary">
+                                                        {t(
+                                                            `${role.menu_ids.length} 项节点`,
+                                                            `${role.menu_ids.length} nodes`,
+                                                        )}
                                                     </Badge>
                                                 )}
-                                            </div>
-                                        </td>
-                                        <td className="px-3 py-3.5">
-                                            <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">
-                                                {role.slug}
-                                            </code>
-                                        </td>
-                                        <td className="max-w-xs truncate px-3 py-3.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                            {role.description || '-'}
-                                        </td>
-                                        <td className="px-3 py-3.5 text-xs">{role.users_count} 人</td>
-                                        <td className="px-3 py-3.5">
-                                            {role.is_protected ? (
-                                                <Badge variant="secondary">全量系统权限 (*)</Badge>
-                                            ) : (
-                                                <Badge variant="outline">{role.menu_ids.length} 项权限</Badge>
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-3.5">
-                                            <Badge variant={role.status === 'active' ? 'success' : 'destructive'}>
-                                                {role.status === 'active' ? '启用' : '禁用'}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-3 py-3.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                            {formatDateTime(role.created_at)}
-                                        </td>
-                                        <td className="py-3.5 pl-3 text-right">
-                                            <div className="inline-flex items-center gap-1">
-                                                <Can permission="admin.roles.update">
-                                                    <Button size="sm" variant="ghost" onClick={() => openEdit(role)}>
-                                                        <Pencil className="size-3.5" />
-                                                        编辑与授权
-                                                    </Button>
-                                                </Can>
-                                                {!role.is_protected && (
-                                                    <Can permission="admin.roles.delete">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            onClick={() => setDeleting(role)}
-                                                            className="text-red-600 hover:text-red-700 dark:text-red-400"
-                                                        >
-                                                            <Trash2 className="size-3.5" />
+                                            </td>
+                                            <td className="px-3 py-3.5">
+                                                <Badge
+                                                    dot
+                                                    variant={role.status === 'active' ? 'success' : 'destructive'}
+                                                >
+                                                    {role.status === 'active'
+                                                        ? t('启用', 'Active')
+                                                        : t('禁用', 'Disabled')}
+                                                </Badge>
+                                            </td>
+                                            <td className="px-3 py-3.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                                {formatDateTime(role.created_at)}
+                                            </td>
+                                            <td className="py-3.5 pl-3 text-right">
+                                                <div className="inline-flex items-center gap-1">
+                                                    <Can permission="admin.roles.update">
+                                                        <Button size="sm" variant="soft" onClick={() => openEdit(role)}>
+                                                            <Pencil className="size-3.5" />
+                                                            {t('配置权限', 'Configure')}
                                                         </Button>
                                                     </Can>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                                    {!role.is_protected && (
+                                                        <Can permission="admin.roles.delete">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="ghost"
+                                                                onClick={() => setDeleting(role)}
+                                                                className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                                                            >
+                                                                <Trash2 className="size-3.5" />
+                                                            </Button>
+                                                        </Can>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <EmptyState icon={ShieldCheck} title={t('暂无角色定义', 'No roles defined')} />
+                    )}
                 </CardContent>
             </Card>
 
@@ -190,30 +226,37 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
             <Modal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                title={editing ? `配置角色权限 · ${editing.name}` : '新增角色并分配权限'}
-                description="勾选下方的目录、菜单或按钮节点，即可实时同步该角色的前端导航与后端接口授权。"
+                title={
+                    editing
+                        ? t(`配置角色权限 · ${editing.name}`, `Configure Role · ${editing.name}`)
+                        : t('新增角色并分配权限', 'Create Role & Assign Permissions')
+                }
+                description={t(
+                    '勾选下方的目录、菜单或按钮节点，即可实时同步该角色的前端导航与后端接口授权。',
+                    'Check directory, menu, or button nodes below to synchronize navigation and API permissions.',
+                )}
                 maxWidth="max-w-2xl"
             >
                 <form onSubmit={submitForm} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="r-name">角色名称</Label>
+                            <Label htmlFor="r-name">{t('角色名称', 'Role Name')}</Label>
                             <Input
                                 id="r-name"
                                 value={form.data.name}
                                 onChange={(e) => form.setData('name', e.target.value)}
-                                placeholder="例如: 财务审核员"
+                                placeholder={t('例如: 财务审核员', 'e.g. Finance Reviewer')}
                             />
                             <FieldError message={form.errors.name} />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="r-slug">唯一英文标识 (Slug)</Label>
+                            <Label htmlFor="r-slug">{t('唯一英文标识 (Slug)', 'Unique Slug')}</Label>
                             <Input
                                 id="r-slug"
                                 value={form.data.slug}
                                 disabled={editing?.is_protected}
                                 onChange={(e) => form.setData('slug', e.target.value)}
-                                placeholder="例如: finance-reviewer"
+                                placeholder="e.g. finance-reviewer"
                             />
                             <FieldError message={form.errors.slug} />
                         </div>
@@ -221,18 +264,18 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="space-y-1.5 sm:col-span-2">
-                            <Label htmlFor="r-desc">角色职责备注</Label>
+                            <Label htmlFor="r-desc">{t('角色职责备注', 'Description')}</Label>
                             <Input
                                 id="r-desc"
                                 value={form.data.description}
                                 onChange={(e) => form.setData('description', e.target.value)}
-                                placeholder="简要描述该角色的权限边界..."
+                                placeholder={t('简要描述该角色的权限边界...', 'Describe this role...')}
                             />
                             <FieldError message={form.errors.description} />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <div className="space-y-1.5">
-                                <Label htmlFor="r-sort">排序</Label>
+                                <Label htmlFor="r-sort">{t('排序', 'Sort')}</Label>
                                 <Input
                                     id="r-sort"
                                     type="number"
@@ -241,26 +284,28 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label htmlFor="r-status">状态</Label>
+                                <Label htmlFor="r-status">{t('状态', 'Status')}</Label>
                                 <Select
                                     id="r-status"
                                     value={form.data.status}
                                     disabled={editing?.is_protected}
                                     onChange={(e) => form.setData('status', e.target.value as AdminStatus)}
                                 >
-                                    <option value="active">启用</option>
-                                    <option value="disabled">禁用</option>
+                                    <option value="active">{t('启用', 'Active')}</option>
+                                    <option value="disabled">{t('禁用', 'Disabled')}</option>
                                 </Select>
                             </div>
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label>菜单与按钮权限树</Label>
+                        <Label>{t('菜单与按钮权限树', 'Navigation & Action Permission Tree')}</Label>
                         {editing?.is_protected ? (
-                            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
-                                内置超级管理员角色默认拥有系统全部菜单与接口权限（通配符 <code>*</code>
-                                ），无需逐项勾选。
+                            <div className="rounded-xl border border-brand-border bg-brand-soft p-4 text-xs text-brand">
+                                {t(
+                                    '内置超级管理员角色默认拥有系统全部菜单与接口权限（通配符 *），无需逐项勾选。',
+                                    'Built-in Super Admin holds full wildcard (*) permissions automatically.',
+                                )}
                             </div>
                         ) : (
                             <PermissionTree
@@ -274,10 +319,10 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
 
                     <div className="flex justify-end gap-2 pt-2">
                         <Button variant="outline" onClick={() => setModalOpen(false)}>
-                            取消
+                            {t('取消', 'Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            {form.processing ? '保存中...' : '保存角色与权限'}
+                            {form.processing ? t('保存中...', 'Saving...') : t('保存角色与权限', 'Save Role')}
                         </Button>
                     </div>
                 </form>
@@ -286,16 +331,19 @@ export default function RolesIndex({ roles, menuTree }: { roles: RoleItem[]; men
             <Modal
                 open={Boolean(deleting)}
                 onClose={() => setDeleting(null)}
-                title="确认删除角色"
-                description={`确定要删除角色「${deleting?.name}」吗？关联的管理员将自动解除该角色绑定。`}
+                title={t('确认删除角色', 'Delete Role')}
+                description={t(
+                    `确定要删除角色「${deleting?.name ?? ''}」吗？关联的管理员将自动解除该角色绑定。`,
+                    `Delete role "${deleting?.name ?? ''}"? Assigned users will be detached automatically.`,
+                )}
                 maxWidth="max-w-md"
             >
                 <div className="flex justify-end gap-2 pt-2">
                     <Button variant="outline" onClick={() => setDeleting(null)}>
-                        取消
+                        {t('取消', 'Cancel')}
                     </Button>
                     <Button variant="destructive" onClick={confirmDelete}>
-                        确认删除
+                        {t('确认删除', 'Delete')}
                     </Button>
                 </div>
             </Modal>

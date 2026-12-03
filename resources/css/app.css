@@ -3,14 +3,166 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @source '../js';
-
 @source not '../../storage';
 
-@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+:root,
+:root[data-accent='indigo'] {
+    --brand-primary: #4f46e5;
+    --brand-hover: #4338ca;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(79, 70, 229, 0.09);
+    --brand-border: rgba(79, 70, 229, 0.24);
+    --brand-chart-2: #06b6d4;
+}
+
+.dark[data-accent='indigo'],
+.dark:not([data-accent]) {
+    --brand-primary: #6366f1;
+    --brand-hover: #818cf8;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(99, 102, 241, 0.16);
+    --brand-border: rgba(129, 140, 248, 0.3);
+    --brand-chart-2: #22d3ee;
+}
+
+:root[data-accent='blue'] {
+    --brand-primary: #2563eb;
+    --brand-hover: #1d4ed8;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(37, 99, 235, 0.09);
+    --brand-border: rgba(37, 99, 235, 0.24);
+    --brand-chart-2: #14b8a6;
+}
+
+.dark[data-accent='blue'] {
+    --brand-primary: #3b82f6;
+    --brand-hover: #60a5fa;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(59, 130, 246, 0.16);
+    --brand-border: rgba(96, 165, 250, 0.3);
+    --brand-chart-2: #2dd4bf;
+}
+
+:root[data-accent='violet'] {
+    --brand-primary: #7c3aed;
+    --brand-hover: #6d28d9;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(124, 58, 237, 0.09);
+    --brand-border: rgba(124, 58, 237, 0.24);
+    --brand-chart-2: #ec4899;
+}
+
+.dark[data-accent='violet'] {
+    --brand-primary: #8b5cf6;
+    --brand-hover: #a78bfa;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(139, 92, 246, 0.16);
+    --brand-border: rgba(167, 139, 250, 0.3);
+    --brand-chart-2: #f472b6;
+}
+
+:root[data-accent='emerald'] {
+    --brand-primary: #059669;
+    --brand-hover: #047857;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(5, 150, 105, 0.09);
+    --brand-border: rgba(5, 150, 105, 0.24);
+    --brand-chart-2: #3b82f6;
+}
+
+.dark[data-accent='emerald'] {
+    --brand-primary: #10b981;
+    --brand-hover: #34d399;
+    --brand-fg: #052e16;
+    --brand-soft: rgba(16, 185, 129, 0.16);
+    --brand-border: rgba(52, 211, 153, 0.3);
+    --brand-chart-2: #60a5fa;
+}
+
+:root[data-accent='rose'] {
+    --brand-primary: #e11d48;
+    --brand-hover: #be123c;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(225, 29, 72, 0.09);
+    --brand-border: rgba(225, 29, 72, 0.24);
+    --brand-chart-2: #f59e0b;
+}
+
+.dark[data-accent='rose'] {
+    --brand-primary: #f43f5e;
+    --brand-hover: #fb7185;
+    --brand-fg: #ffffff;
+    --brand-soft: rgba(244, 63, 94, 0.16);
+    --brand-border: rgba(251, 113, 133, 0.3);
+    --brand-chart-2: #fbbf24;
+}
 
 @theme {
     --font-sans:
-        'Instrument Sans', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+        'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --color-brand: var(--brand-primary);
+    --color-brand-hover: var(--brand-hover);
+    --color-brand-fg: var(--brand-fg);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-border: var(--brand-border);
+}
+
+@keyframes modalOverlayShow {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalContentShow {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes drawerSlideIn {
+    from {
+        opacity: 0.6;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes popoverShow {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.animate-modal-overlay {
+    animation: modalOverlayShow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-modal-content {
+    animation: modalContentShow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-drawer-right {
+    animation: drawerSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-popover {
+    animation: popoverShow 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }

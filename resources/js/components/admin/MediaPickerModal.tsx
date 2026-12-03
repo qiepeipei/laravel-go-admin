@@ -168,10 +168,10 @@ export function MediaPickerModal({
                                     key={item.id}
                                     type="button"
                                     onClick={() => setSelectedId(item.id)}
-                                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border text-left transition ${
+                                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition ${
                                         active
-                                            ? 'border-zinc-900 ring-2 ring-zinc-900/20 dark:border-zinc-100 dark:ring-zinc-100/20'
-                                            : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
+                                            ? 'border-brand ring-2 ring-brand/25'
+                                            : 'border-zinc-200 hover:border-brand-border dark:border-zinc-800 dark:hover:border-brand-border'
                                     }`}
                                 >
                                     <div className="flex aspect-video w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800/80">
@@ -192,7 +192,7 @@ export function MediaPickerModal({
                                         <p className="text-[10px] text-zinc-400">{formatBytes(item.size_bytes)}</p>
                                     </div>
                                     {active && (
-                                        <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                                        <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-brand text-brand-fg shadow-xs">
                                             <Check className="size-3" />
                                         </span>
                                     )}

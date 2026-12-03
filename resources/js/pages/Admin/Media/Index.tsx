@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
-import { Check, Copy, ExternalLink, FileText, Search, Trash2, Upload } from 'lucide-react';
+import { Check, Copy, ExternalLink, FileText, Image as ImageIcon, Search, Trash2, Upload } from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
 
 import { type MediaAttachmentItem, formatBytes } from '@/components/admin/MediaPickerModal';
 import { Pagination } from '@/components/admin/Pagination';
-import { Badge, Button, Card, CardContent, Input, Modal, Select } from '@/components/ui/primitives';
+import { Badge, Button, Card, CardContent, EmptyState, Input, Modal, Select } from '@/components/ui/primitives';
 import { Can } from '@/hooks/use-admin';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useI18n } from '@/lib/i18n';
@@ -81,7 +81,7 @@ export default function MediaIndex({
 
     return (
         <AdminLayout
-            title={t('媒体文件库', 'Media Library')}
+            title={t('媒体文件库', 'Media Asset Library')}
             breadcrumbs={[{ label: t('系统管理', 'System') }, { label: t('媒体文件库', 'Media Library') }]}
             actions={
                 <Can permission="admin.media.upload">
@@ -89,7 +89,7 @@ export default function MediaIndex({
                         <Select
                             value={uploadCategory}
                             onChange={(e) => setUploadCategory(e.target.value)}
-                            className="h-9 w-32 text-xs"
+                            className="h-9 w-36 text-xs"
                         >
                             <option value="default">{t('默认分类', 'Default')}</option>
                             <option value="banner">{t('横幅海报', 'Banner')}</option>
@@ -99,7 +99,7 @@ export default function MediaIndex({
                         <Button disabled={uploading} onClick={() => fileInputRef.current?.click()}>
                             <Upload className="size-4" />
                             {uploading
-                                ? t('上传中...', 'Uploading...')
+                                ? t('正在上传...', 'Uploading...')
                                 : t(
                                       `上传文件 (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
                                       `Upload (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
@@ -134,7 +134,7 @@ export default function MediaIndex({
                                 setCategory(e.target.value);
                                 applyFilters({ category: e.target.value });
                             }}
-                            className="sm:w-36"
+                            className="sm:w-40"
                         >
                             <option value="">{t('全部分类', 'All Categories')}</option>
                             <option value="default">default</option>
@@ -148,7 +148,7 @@ export default function MediaIndex({
                                 setKind(e.target.value);
                                 applyFilters({ kind: e.target.value });
                             }}
-                            className="sm:w-36"
+                            className="sm:w-40"
                         >
                             <option value="">{t('全部类型', 'All Types')}</option>
                             <option value="image">{t('图片素材', 'Images')}</option>
@@ -160,99 +160,118 @@ export default function MediaIndex({
                     </form>
 
                     {/* Asset Grid */}
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                        {attachments.data.map((item) => (
-                            <div
-                                key={item.id}
-                                className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950"
-                            >
+                    {attachments.data.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                            {attachments.data.map((item) => (
                                 <div
-                                    onClick={() => setPreviewing(item)}
-                                    className="relative flex aspect-video cursor-pointer items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-900"
+                                    key={item.id}
+                                    className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-border hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950/70"
                                 >
-                                    {item.is_image ? (
-                                        <img
-                                            src={item.url}
-                                            alt={item.original_name}
-                                            className="size-full object-cover transition duration-300 group-hover:scale-105"
-                                        />
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-1 text-zinc-400">
-                                            <FileText className="size-9" />
-                                            <span className="font-mono text-xs uppercase">{item.extension}</span>
-                                        </div>
-                                    )}
-                                    <Badge variant="secondary" className="absolute top-2 left-2">
-                                        {item.category}
-                                    </Badge>
-                                </div>
-
-                                <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-                                    <div>
-                                        <p
-                                            className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100"
-                                            title={item.original_name}
+                                    <div
+                                        onClick={() => setPreviewing(item)}
+                                        className="relative flex aspect-video cursor-pointer items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-900"
+                                    >
+                                        {item.is_image ? (
+                                            <img
+                                                src={item.url}
+                                                alt={item.original_name}
+                                                className="size-full object-cover transition duration-300 group-hover:scale-105"
+                                            />
+                                        ) : (
+                                            <div className="flex flex-col items-center gap-1.5 text-zinc-400">
+                                                <div className="rounded-xl bg-brand-soft p-2.5 text-brand">
+                                                    <FileText className="size-6" />
+                                                </div>
+                                                <span className="font-mono text-[11px] font-semibold uppercase">
+                                                    {item.extension}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <Badge
+                                            variant="secondary"
+                                            className="absolute top-2.5 left-2.5 backdrop-blur-xs"
                                         >
-                                            {item.original_name}
-                                        </p>
-                                        <p className="mt-0.5 text-[11px] text-zinc-400">
-                                            {formatBytes(item.size_bytes)} · {item.uploader_name}
-                                        </p>
+                                            {item.category}
+                                        </Badge>
                                     </div>
 
-                                    <div className="flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
-                                        <button
-                                            type="button"
-                                            onClick={() => void copyUrl(item)}
-                                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-                                        >
-                                            {copiedId === item.id ? (
-                                                <>
-                                                    <Check className="size-3.5 text-emerald-600" />
-                                                    <span className="text-emerald-600">{t('已复制', 'Copied')}</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Copy className="size-3.5" />
-                                                    <span>{t('复制链接', 'Copy URL')}</span>
-                                                </>
-                                            )}
-                                        </button>
-
-                                        <div className="flex items-center gap-1">
-                                            <a
-                                                href={item.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
-                                                title={t('新窗口打开', 'Open in new tab')}
+                                    <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
+                                        <div>
+                                            <p
+                                                className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100"
+                                                title={item.original_name}
                                             >
-                                                <ExternalLink className="size-3.5" />
-                                            </a>
-                                            <Can permission="admin.media.delete">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(item)}
-                                                    className="cursor-pointer rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
-                                                    title={t('删除文件', 'Delete file')}
+                                                {item.original_name}
+                                            </p>
+                                            <p className="mt-0.5 text-[11px] text-zinc-400">
+                                                {formatBytes(item.size_bytes)} · {item.uploader_name}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex items-center justify-between border-t border-zinc-100 pt-2.5 dark:border-zinc-800/80">
+                                            <button
+                                                type="button"
+                                                onClick={() => void copyUrl(item)}
+                                                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-brand transition hover:opacity-80"
+                                            >
+                                                {copiedId === item.id ? (
+                                                    <>
+                                                        <Check className="size-3.5 text-emerald-500" />
+                                                        <span className="text-emerald-600">
+                                                            {t('已复制', 'Copied')}
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Copy className="size-3.5" />
+                                                        <span>{t('复制外链', 'Copy URL')}</span>
+                                                    </>
+                                                )}
+                                            </button>
+
+                                            <div className="flex items-center gap-1">
+                                                <a
+                                                    href={item.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+                                                    title={t('新窗口打开', 'Open in new tab')}
                                                 >
-                                                    <Trash2 className="size-3.5" />
-                                                </button>
-                                            </Can>
+                                                    <ExternalLink className="size-3.5" />
+                                                </a>
+                                                <Can permission="admin.media.delete">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(item)}
+                                                        className="cursor-pointer rounded-md p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                                                        title={t('删除文件', 'Delete file')}
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </button>
+                                                </Can>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {attachments.data.length === 0 && (
-                        <div className="py-14 text-center text-xs text-zinc-400">
-                            {t(
-                                '媒体库还没有上传任何文件，点击右上角「上传文件」即可开始。',
-                                'Media library is empty. Click Upload above to add files.',
-                            )}
+                            ))}
                         </div>
+                    ) : (
+                        <EmptyState
+                            icon={ImageIcon}
+                            title={t('媒体库暂无附件资产', 'Media library is empty')}
+                            description={t(
+                                '点击右上角「上传文件」即可将图片或文档托管至存储磁盘。',
+                                'Click Upload above to add images or documents to storage.',
+                            )}
+                            action={
+                                <Can permission="admin.media.upload">
+                                    <Button variant="soft" size="sm" onClick={() => fileInputRef.current?.click()}>
+                                        <Upload className="size-3.5" />
+                                        {t('立即上传首个文件', 'Upload First Asset')}
+                                    </Button>
+                                </Can>
+                            }
+                        />
                     )}
 
                     <Pagination meta={attachments} />
@@ -274,7 +293,7 @@ export default function MediaIndex({
                 {previewing && (
                     <div className="space-y-3">
                         {previewing.is_image ? (
-                            <div className="flex max-h-96 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-950">
+                            <div className="flex max-h-96 items-center justify-center overflow-hidden rounded-xl border border-zinc-200/80 bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950">
                                 <img
                                     src={previewing.url}
                                     alt={previewing.original_name}
@@ -282,22 +301,22 @@ export default function MediaIndex({
                                 />
                             </div>
                         ) : (
-                            <div className="rounded-lg border border-zinc-200 p-6 text-center text-xs text-zinc-500 dark:border-zinc-800">
+                            <div className="rounded-xl border border-zinc-200 p-6 text-center text-xs text-zinc-500 dark:border-zinc-800">
                                 {t(
                                     '非图片文档，请点击下方链接直接下载或查看。',
                                     'Document preview unavailable. Open URL below to download.',
                                 )}
                             </div>
                         )}
-                        <div className="flex items-center justify-between rounded-lg bg-zinc-100 px-3 py-2 font-mono text-xs dark:bg-zinc-800">
+                        <div className="flex items-center justify-between rounded-xl bg-zinc-100 px-3.5 py-2.5 font-mono text-xs dark:bg-zinc-800">
                             <span className="truncate">{previewing.url}</span>
                             <a
                                 href={previewing.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="ml-3 shrink-0 underline"
+                                className="ml-3 shrink-0 font-sans font-medium text-brand hover:underline"
                             >
-                                {t('打开原文件', 'Open')}
+                                {t('打开原文件 →', 'Open →')}
                             </a>
                         </div>
                     </div>

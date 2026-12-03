@@ -10,6 +10,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
+    EmptyState,
     FieldError,
     Input,
     Label,
@@ -19,6 +20,7 @@ import {
 import { Can } from '@/hooks/use-admin';
 import AdminLayout from '@/layouts/AdminLayout';
 import { useI18n } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import type { AdminStatus } from '@/types/admin';
 
 type BadgeColor = 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline';
@@ -181,12 +183,12 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                 {/* Left Column: Dictionary Types */}
                 <Card className="lg:col-span-4">
                     <CardHeader>
-                        <CardTitle>{t('字典类型列表', 'Dictionary Types')}</CardTitle>
+                        <CardTitle>{t('字典目录', 'Dictionary Catalog')}</CardTitle>
                         <CardDescription>
                             {t('点击左侧字典编码以管理右侧枚举键值', 'Select a dictionary to manage its enum options')}
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-1.5">
+                    <CardContent className="space-y-2">
                         {dictTypes.map((dt) => {
                             const selected = activeType?.id === dt.id;
                             const displayName = locale === 'en' && dt.name_en ? dt.name_en : dt.name;
@@ -194,23 +196,24 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                 <div
                                     key={dt.id}
                                     onClick={() => setSelectedTypeId(dt.id)}
-                                    className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5 transition ${
+                                    className={cn(
+                                        'flex cursor-pointer items-center justify-between rounded-xl border p-3 transition-all',
                                         selected
-                                            ? 'border-zinc-900 bg-zinc-900 text-zinc-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                                            : 'border-zinc-200/80 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/60'
-                                    }`}
+                                            ? 'border-brand bg-brand-soft text-brand shadow-2xs'
+                                            : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800/60',
+                                    )}
                                 >
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-2 text-sm font-medium">
-                                            <BookOpen className="size-3.5 shrink-0 opacity-75" />
+                                        <div className="flex items-center gap-2 text-xs font-semibold">
+                                            <BookOpen className="size-3.5 shrink-0" />
                                             <span className="truncate">{displayName}</span>
                                         </div>
-                                        <div
-                                            className={`mt-0.5 font-mono text-[11px] ${
-                                                selected ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-400'
-                                            }`}
-                                        >
-                                            {dt.code} · {dt.items?.length ?? 0} {t('项', 'items')}
+                                        <div className="mt-1 flex items-center gap-2 font-mono text-[11px] opacity-75">
+                                            <span>{dt.code}</span>
+                                            <span>·</span>
+                                            <span>
+                                                {dt.items?.length ?? 0} {t('项', 'items')}
+                                            </span>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -218,7 +221,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                             <button
                                                 type="button"
                                                 onClick={() => openEditType(dt)}
-                                                className="cursor-pointer rounded p-1 opacity-70 hover:opacity-100"
+                                                className="cursor-pointer rounded-md p-1 opacity-70 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
                                             >
                                                 <Pencil className="size-3.5" />
                                             </button>
@@ -227,7 +230,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                             <button
                                                 type="button"
                                                 onClick={() => deleteType(dt)}
-                                                className="cursor-pointer rounded p-1 text-red-500 opacity-75 hover:opacity-100"
+                                                className="cursor-pointer rounded-md p-1 text-red-500 opacity-75 hover:bg-red-500/10 hover:opacity-100"
                                             >
                                                 <Trash2 className="size-3.5" />
                                             </button>
@@ -237,9 +240,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                             );
                         })}
                         {dictTypes.length === 0 && (
-                            <p className="py-8 text-center text-xs text-zinc-400">
-                                {t('暂无字典类型', 'No dictionary types yet')}
-                            </p>
+                            <EmptyState icon={BookOpen} title={t('暂无字典类型', 'No dictionary types yet')} />
                         )}
                     </CardContent>
                 </Card>
@@ -263,7 +264,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                         </div>
                         {activeType && (
                             <Can permission="admin.dicts.create">
-                                <Button size="sm" onClick={openCreateItem}>
+                                <Button size="sm" variant="soft" onClick={openCreateItem}>
                                     <Plus className="size-3.5" />
                                     {t('添加字典项', 'Add Item')}
                                 </Button>
@@ -271,74 +272,90 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                         )}
                     </CardHeader>
                     <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead>
-                                    <tr className="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                                        <th className="py-2.5 pr-3 font-medium">{t('徽标预览', 'Preview')}</th>
-                                        <th className="px-3 py-2.5 font-medium">{t('字典键值 (Value)', 'Value')}</th>
-                                        <th className="px-3 py-2.5 font-medium">{t('中英文标签', 'ZH / EN Label')}</th>
-                                        <th className="px-3 py-2.5 font-medium">{t('排序', 'Sort')}</th>
-                                        <th className="px-3 py-2.5 font-medium">{t('状态', 'Status')}</th>
-                                        <th className="py-2.5 pl-3 text-right font-medium">{t('操作', 'Actions')}</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                                    {activeItems.map((item) => (
-                                        <tr key={item.id} className="text-xs">
-                                            <td className="py-3 pr-3">
-                                                <Badge variant={item.color}>
-                                                    {locale === 'en' && item.label_en ? item.label_en : item.label}
-                                                </Badge>
-                                            </td>
-                                            <td className="px-3 py-3 font-mono font-medium">{item.value}</td>
-                                            <td className="px-3 py-3 text-zinc-600 dark:text-zinc-400">
-                                                {item.label}
-                                                {item.label_en ? ` / ${item.label_en}` : ''}
-                                            </td>
-                                            <td className="px-3 py-3 text-zinc-500">{item.sort}</td>
-                                            <td className="px-3 py-3">
-                                                <Badge variant={item.status === 'active' ? 'success' : 'destructive'}>
-                                                    {item.status === 'active'
-                                                        ? t('启用', 'Active')
-                                                        : t('禁用', 'Disabled')}
-                                                </Badge>
-                                            </td>
-                                            <td className="py-3 pl-3 text-right">
-                                                <div className="inline-flex items-center gap-1">
-                                                    <Can permission="admin.dicts.update">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            onClick={() => openEditItem(item)}
-                                                        >
-                                                            <Pencil className="size-3.5" />
-                                                        </Button>
-                                                    </Can>
-                                                    <Can permission="admin.dicts.delete">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            onClick={() => deleteItem(item)}
-                                                            className="text-red-600"
-                                                        >
-                                                            <Trash2 className="size-3.5" />
-                                                        </Button>
-                                                    </Can>
-                                                </div>
-                                            </td>
+                        {activeItems.length > 0 ? (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead>
+                                        <tr className="border-b border-zinc-200/80 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                                            <th className="py-2.5 pr-3 font-medium">{t('徽标预览', 'Preview')}</th>
+                                            <th className="px-3 py-2.5 font-medium">
+                                                {t('存储键值 (Value)', 'Value')}
+                                            </th>
+                                            <th className="px-3 py-2.5 font-medium">
+                                                {t('双语标签', 'ZH / EN Label')}
+                                            </th>
+                                            <th className="px-3 py-2.5 font-medium">{t('排序', 'Sort')}</th>
+                                            <th className="px-3 py-2.5 font-medium">{t('状态', 'Status')}</th>
+                                            <th className="py-2.5 pl-3 text-right font-medium">
+                                                {t('操作', 'Actions')}
+                                            </th>
                                         </tr>
-                                    ))}
-                                    {activeItems.length === 0 && (
-                                        <tr>
-                                            <td colSpan={6} className="py-10 text-center text-xs text-zinc-400">
-                                                {t('暂无字典枚举项', 'No items in this dictionary')}
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                                        {activeItems.map((item) => (
+                                            <tr
+                                                key={item.id}
+                                                className="text-xs transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/35"
+                                            >
+                                                <td className="py-3.5 pr-3">
+                                                    <Badge variant={item.color} dot>
+                                                        {locale === 'en' && item.label_en ? item.label_en : item.label}
+                                                    </Badge>
+                                                </td>
+                                                <td className="px-3 py-3.5">
+                                                    <code className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono font-medium dark:bg-zinc-800">
+                                                        {item.value}
+                                                    </code>
+                                                </td>
+                                                <td className="px-3 py-3.5 text-zinc-600 dark:text-zinc-400">
+                                                    {item.label}
+                                                    {item.label_en ? ` / ${item.label_en}` : ''}
+                                                </td>
+                                                <td className="px-3 py-3.5 font-mono text-zinc-500">{item.sort}</td>
+                                                <td className="px-3 py-3.5">
+                                                    <Badge
+                                                        dot
+                                                        variant={item.status === 'active' ? 'success' : 'destructive'}
+                                                    >
+                                                        {item.status === 'active'
+                                                            ? t('启用', 'Active')
+                                                            : t('禁用', 'Disabled')}
+                                                    </Badge>
+                                                </td>
+                                                <td className="py-3.5 pl-3 text-right">
+                                                    <div className="inline-flex items-center gap-1">
+                                                        <Can permission="admin.dicts.update">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="ghost"
+                                                                onClick={() => openEditItem(item)}
+                                                            >
+                                                                <Pencil className="size-3.5" />
+                                                            </Button>
+                                                        </Can>
+                                                        <Can permission="admin.dicts.delete">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="ghost"
+                                                                onClick={() => deleteItem(item)}
+                                                                className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                                            >
+                                                                <Trash2 className="size-3.5" />
+                                                            </Button>
+                                                        </Can>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : (
+                            <EmptyState
+                                icon={BookOpen}
+                                title={t('当前字典下暂无枚举项', 'No items in this dictionary')}
+                            />
+                        )}
                     </CardContent>
                 </Card>
             </div>
@@ -461,11 +478,11 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                 value={itemForm.data.color}
                                 onChange={(e) => itemForm.setData('color', e.target.value as BadgeColor)}
                             >
-                                <option value="default">Default (Dark)</option>
-                                <option value="secondary">Secondary (Gray)</option>
-                                <option value="success">Success (Green)</option>
+                                <option value="default">Brand Accent</option>
+                                <option value="secondary">Secondary (Neutral)</option>
+                                <option value="success">Success (Emerald)</option>
                                 <option value="warning">Warning (Amber)</option>
-                                <option value="destructive">Destructive (Red)</option>
+                                <option value="destructive">Destructive (Rose)</option>
                                 <option value="outline">Outline</option>
                             </Select>
                         </div>
