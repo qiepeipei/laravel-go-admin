@@ -31,6 +31,10 @@
   - Rotates password-hash fingerprints on password change or account suspension so other active sessions are invalidated on their very next request;
   - Enables Inertia `EncryptHistory` to prevent browser "Back" button data leaks after signing out.
 - **3-in-1 RBAC Permission Tree** — Unified hierarchical model for **Directories**, **Page Menus**, and **Button Permission Codes**, backed by transactional `model.Sync`, compile-time type-safe `auth.Ability[models.AdminUser]` policies, built-in super-admin protection hooks, and `<Can permission="...">` React guards.
+- **Security Audit Center (`admin_audit_logs` & `admin_login_logs`)** — Non-intrusive `AuditLogger` middleware automatically captures mutating admin actions with latency, HTTP status, and recursively redacted request JSON snapshots, paired with full login attempt & rate-limit tracking.
+- **Dynamic Settings & Data Dictionaries** — Grouped runtime configuration (`app/settings`) backed by `cache.Remember` and **AES-256 encrypted secrets** (`crypt`), plus a split-pane Data Dictionary manager with live badge previews.
+- **Media Library & Asset Picker (`admin_attachments`)** — Unified attachment management built on `go.laravel.com/storage` (local `public` disk or S3 / R2 / MinIO) with a reusable `<MediaPickerModal />` component.
+- **Instant Bilingual UI (`EN / 中文`) & `⌘K` Command Palette** — Zero-reload reactive English / Simplified Chinese switching across navigation and pages, plus a keyboard-first `Ctrl/⌘ + K` global menu & quick-action search palette.
 - **Multi-Database Drivers Out of the Box** — Ships with pure-Go CGO-free **SQLite** enabled by default for instant zero-config setup, alongside **PostgreSQL** and **MySQL / MariaDB** drivers switchable via a single `DATABASE_URL` environment variable.
 - **AI-Ready Architecture** — Includes `AGENTS.md` and `.agents/skills/` (with a dedicated `admin-panel` skill) so AI coding agents automatically follow your RBAC, safe sorting, and UI conventions when building new modules.
 

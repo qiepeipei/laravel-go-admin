@@ -31,6 +31,7 @@ export default function MenusIndex({
         parent_id: null as number | null,
         type: 'menu' as MenuType,
         title: '',
+        title_en: '',
         icon: 'FileText',
         path: '',
         permission: '',
@@ -47,6 +48,7 @@ export default function MenusIndex({
             parent_id: parent ? parent.id : null,
             type: nextType,
             title: '',
+            title_en: '',
             icon: nextType === 'button' ? '' : 'FileText',
             path: '',
             permission: '',
@@ -64,6 +66,7 @@ export default function MenusIndex({
             parent_id: node.parent_id,
             type: node.type,
             title: node.title,
+            title_en: node.title_en || '',
             icon: node.icon || '',
             path: node.path || '',
             permission: node.permission || '',
@@ -292,7 +295,7 @@ export default function MenusIndex({
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-title">显示名称</Label>
+                            <Label htmlFor="m-title">中文名称 (Title)</Label>
                             <Input
                                 id="m-title"
                                 value={form.data.title}
@@ -303,15 +306,26 @@ export default function MenusIndex({
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="m-perm">权限标识码 (Permission)</Label>
+                            <Label htmlFor="m-title-en">英文名称 (English Title)</Label>
                             <Input
-                                id="m-perm"
-                                value={form.data.permission}
-                                onChange={(e) => form.setData('permission', e.target.value)}
-                                placeholder="例如: admin.orders.export"
+                                id="m-title-en"
+                                value={form.data.title_en}
+                                onChange={(e) => form.setData('title_en', e.target.value)}
+                                placeholder="e.g. Orders / Export"
                             />
-                            <FieldError message={form.errors.permission} />
+                            <FieldError message={form.errors.title_en} />
                         </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label htmlFor="m-perm">权限标识码 (Permission)</Label>
+                        <Input
+                            id="m-perm"
+                            value={form.data.permission}
+                            onChange={(e) => form.setData('permission', e.target.value)}
+                            placeholder="例如: admin.orders.export"
+                        />
+                        <FieldError message={form.errors.permission} />
                     </div>
 
                     {form.data.type === 'menu' && (

@@ -6,6 +6,7 @@ export interface AdminMenuNode {
     parent_id: number | null;
     type: MenuType;
     title: string;
+    title_en?: string | null;
     icon: string | null;
     path: string | null;
     permission: string | null;

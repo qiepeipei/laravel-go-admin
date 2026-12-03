@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 
+	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/rate"
 	"go.laravel.com/validation"
@@ -11,6 +12,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/adminauth"
+	"app/models"
+	"app/settings"
 )
 
 type LoginForm struct {
@@ -27,7 +30,10 @@ func (f *LoginForm) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
-	return inertia.Render("Admin/Auth/Login")
+	siteName := settings.String(r, "site.name", config.From(r).App.Name)
+	return inertia.Render("Admin/Auth/Login", inertia.Props{
+		"siteName": siteName,
+	})
 }
 
 func Store(r *web.Request) *web.Response {
@@ -36,11 +42,19 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
+	maxAttempts := settings.Int(r, "security.login_rate_limit", 5)
+	if maxAttempts < 3 {
+		maxAttempts = 3
+	} else if maxAttempts > 60 {
+		maxAttempts = 60
+	}
+
+	limit := rate.PerMinute(maxAttempts)
 	key := "admin_login:" + strings.ToLower(form.Username) + "|" + r.IP()
 
 	if _, err := rate.Check(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
+			adminauth.RecordLoginLog(r, nil, form.Username, models.LoginStatusThrottled, "登录频率超限拦截")
 			return web.Fail(tooMany.On("username", "登录尝试次数过多，请稍后再试。"))
 		}
 		return web.Fail(err)
@@ -49,10 +63,13 @@ func Store(r *web.Request) *web.Response {
 	result, failRes := adminauth.Attempt(r, form.Username, form.Password, form.Remember)
 	if failRes != nil {
 		_ = rate.Hit(r, key, limit)
+		adminauth.RecordLoginLog(r, nil, form.Username, models.LoginStatusFailed, "账号密码错误或账号已禁用")
 		return failRes
 	}
 
 	_ = rate.Clear(r, key)
+	uid := result.User.ID
+	adminauth.RecordLoginLog(r, &uid, result.User.Username, models.LoginStatusSuccess, "登录成功")
 	inertia.Flash(r, "toast", "欢迎回来，"+result.User.Name+"！")
 
 	res := adminauth.RedirectIntended(r, "/admin")

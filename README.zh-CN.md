@@ -31,6 +31,10 @@
   - 修改密码或超管禁用账号后，密码哈希指纹自动轮换，其余在线终端下次请求秒级失效下线；
   - 默认开启 Inertia `EncryptHistory` 历史加密，退出后点击浏览器“后退”绝不泄露后台缓存页面。
 - **三合一 RBAC 权限模型** — 统一树形结构管理「目录分组 · 页面路由 · 按钮级权限码」，配合 `model.Sync` 事务级关联同步、后端 `auth.Ability[models.AdminUser]` 编译期类型安全策略、超管防误删保护钩子与前端 `<Can permission="...">` 组件实现前后端双重权限闭环。
+- **全链路安全审计中心 (`admin_audit_logs` & `admin_login_logs`)** — 无侵入 `AuditLogger` 中间件自动记录后台写操作模块、耗时、状态码及自动脱敏的 JSON 请求载荷快照，同时完整追踪登录成功、失败与限流拦截记录。
+- **动态系统配置与数据字典** — 支持分组管理运行时参数（`app/settings` 自动联动 `cache` 缓存与 `crypt` **AES-256 敏感密钥加密落库**），并提供分栏式数据字典与徽标样式管理。
+- **统一媒体文件库 (`admin_attachments`)** — 基于 `go.laravel.com/storage`（兼容本地 `public` 磁盘与 S3 / R2 / MinIO 对象存储）的可视化媒体库，内置可复用的 `<MediaPickerModal />` 弹窗选择组件。
+- **后台界面中英双语切换 (`EN / 中文`) + `⌘K` 全局命令面板** — 基于 React 19 `useSyncExternalStore` 实现无刷新毫秒级中英切换，支持 `Ctrl/⌘ + K` 键盘全局模糊搜索菜单与快捷指令。
 - **三数据库驱动开箱切换** — 同时内置纯 Go 版 **SQLite**（无需 CGO，Clone 即跑）、**PostgreSQL** 与 **MySQL / MariaDB** 驱动，一行 `.env` 切换开发与生产环境。
 - **AI-Ready 架构** — 内置版本匹配的框架技能包与 `.agents/skills/admin-panel` 后台扩展指南，让 AI Agent 扩展业务模块时自动遵循项目的鉴权、白名单排序与 UI 规范。
 

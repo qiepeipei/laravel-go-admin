@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -14,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/settings"
 )
 
 // Session resolves the authenticated AdminUser from r.Session() (or remember_admin cookie),
@@ -123,6 +125,9 @@ func shareAdminProps(r *web.Request, admin *models.AdminUser) {
 			roleNames = append(roleNames, role.Name)
 		}
 	}
+
+	siteName := settings.String(r, "site.name", config.From(r).App.Name)
+	inertia.Share(r, "name", siteName)
 
 	inertia.Share(r, "admin", map[string]any{
 		"user": SharedAdminUser{

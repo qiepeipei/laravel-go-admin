@@ -3,11 +3,13 @@ import {
     CheckCircle2,
     ChevronDown,
     ChevronRight,
+    Languages,
     LogOut,
     Menu as MenuIcon,
     Moon,
     PanelLeftClose,
     PanelLeftOpen,
+    Search,
     Shield,
     Sun,
     UserCircle2,
@@ -15,9 +17,11 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { CommandPalette } from '@/components/admin/CommandPalette';
 import { IconView } from '@/components/admin/IconView';
 import { Badge } from '@/components/ui/primitives';
 import { useAdmin, useTheme } from '@/hooks/use-admin';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { AdminMenuNode } from '@/types/admin';
 
@@ -59,14 +63,27 @@ export default function AdminLayout({
     const page = usePage();
     const { user, menus, appName } = useAdmin();
     const { theme, toggleTheme } = useTheme();
+    const { locale, toggleLocale, t, menuTitle } = useI18n();
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [paletteOpen, setPaletteOpen] = useState(false);
     const [openDirs, setOpenDirs] = useState<Record<number, boolean>>({});
     const [flashMessage, setFlashMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     const flash = (page as unknown as { flash?: Record<string, unknown> }).flash;
     const toastVal = typeof flash?.toast === 'string' ? flash.toast : null;
     const errorVal = typeof flash?.error === 'string' ? flash.error : null;
+
+    useEffect(() => {
+        const handleShortcut = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setPaletteOpen((prev) => !prev);
+            }
+        };
+        window.addEventListener('keydown', handleShortcut);
+        return () => window.removeEventListener('keydown', handleShortcut);
+    }, []);
 
     useEffect(() => {
         if (toastVal) {
@@ -88,6 +105,7 @@ export default function AdminLayout({
             const active = isPathActive(page.url, item.path);
             const childActive = hasActiveChild(page.url, item);
             const expanded = openDirs[item.id] ?? (childActive || depth === 0);
+            const displayTitle = menuTitle(item);
 
             if (hasChildren) {
                 return (
@@ -105,7 +123,7 @@ export default function AdminLayout({
                             <IconView name={item.icon} className="size-4 shrink-0" />
                             {!collapsed && (
                                 <>
-                                    <span className="flex-1 truncate text-left">{item.title}</span>
+                                    <span className="flex-1 truncate text-left">{displayTitle}</span>
                                     {expanded ? (
                                         <ChevronDown className="size-3.5 text-zinc-400" />
                                     ) : (
@@ -134,10 +152,10 @@ export default function AdminLayout({
                             ? 'bg-zinc-900 text-zinc-50 shadow-2xs dark:bg-zinc-100 dark:text-zinc-900'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100',
                     )}
-                    title={collapsed ? item.title : undefined}
+                    title={collapsed ? displayTitle : undefined}
                 >
                     <IconView name={item.icon} className="size-4 shrink-0" />
-                    {!collapsed && <span className="truncate">{item.title}</span>}
+                    {!collapsed && <span className="truncate">{displayTitle}</span>}
                 </Link>
             );
         });
@@ -219,8 +237,8 @@ export default function AdminLayout({
 
                 {/* Main Workspace */}
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/85 px-4 backdrop-blur-md lg:px-6 dark:border-zinc-800/80 dark:bg-zinc-950/85">
-                        <div className="flex items-center gap-3">
+                    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 backdrop-blur-md lg:px-6 dark:border-zinc-800/80 dark:bg-zinc-950/85">
+                        <div className="flex min-w-0 items-center gap-3">
                             <button
                                 type="button"
                                 onClick={() => setMobileOpen(true)}
@@ -232,7 +250,9 @@ export default function AdminLayout({
                                 type="button"
                                 onClick={() => setCollapsed((v) => !v)}
                                 className="hidden cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 lg:inline-flex dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                                title={collapsed ? '展开侧边栏' : '收起侧边栏'}
+                                title={
+                                    collapsed ? t('展开侧边栏', 'Expand sidebar') : t('收起侧边栏', 'Collapse sidebar')
+                                }
                             >
                                 {collapsed ? (
                                     <PanelLeftOpen className="size-4" />
@@ -241,12 +261,12 @@ export default function AdminLayout({
                                 )}
                             </button>
 
-                            <nav className="flex items-center gap-1.5 text-sm">
+                            <nav className="hidden items-center gap-1.5 truncate text-sm sm:flex">
                                 <Link
                                     href="/admin"
                                     className="text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                                 >
-                                    管理后台
+                                    {t('管理后台', 'Console')}
                                 </Link>
                                 {breadcrumbs.map((bc, idx) => (
                                     <span key={idx} className="flex items-center gap-1.5">
@@ -268,44 +288,68 @@ export default function AdminLayout({
                             </nav>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                            {/* Cmd+K Search Trigger */}
+                            <button
+                                type="button"
+                                onClick={() => setPaletteOpen(true)}
+                                className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50/80 px-2.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200"
+                            >
+                                <Search className="size-3.5" />
+                                <span className="hidden md:inline">{t('搜索菜单...', 'Search...')}</span>
+                                <kbd className="hidden rounded border border-zinc-200 bg-white px-1 py-0.2 font-mono text-[10px] text-zinc-400 sm:inline dark:border-zinc-700 dark:bg-zinc-800">
+                                    ⌘K
+                                </kbd>
+                            </button>
+
                             {user?.is_super_admin ? (
-                                <Badge variant="default" className="hidden sm:inline-flex">
-                                    超级管理员
+                                <Badge variant="default" className="hidden xl:inline-flex">
+                                    {t('超级管理员', 'Super Admin')}
                                 </Badge>
                             ) : (
                                 user?.roles?.[0] && (
-                                    <Badge variant="secondary" className="hidden sm:inline-flex">
+                                    <Badge variant="secondary" className="hidden xl:inline-flex">
                                         {user.roles[0]}
                                     </Badge>
                                 )
                             )}
 
+                            {/* EN / 中文 Language Switcher */}
+                            <button
+                                type="button"
+                                onClick={toggleLocale}
+                                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                                title={t('Switch to English', '切换为简体中文')}
+                            >
+                                <Languages className="size-3.5" />
+                                <span>{locale === 'zh' ? 'EN' : '中文'}</span>
+                            </button>
+
                             <button
                                 type="button"
                                 onClick={toggleTheme}
                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                                title="切换深浅色外观"
+                                title={t('切换深浅色外观', 'Toggle theme')}
                             >
                                 {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
                             </button>
 
                             <Link
                                 href="/admin/profile"
-                                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             >
                                 <UserCircle2 className="size-4" />
-                                <span className="hidden sm:inline">个人中心</span>
+                                <span className="hidden md:inline">{t('个人中心', 'Profile')}</span>
                             </Link>
 
                             <Link
                                 href="/admin/logout"
                                 method="post"
                                 as="button"
-                                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                             >
                                 <LogOut className="size-3.5" />
-                                <span className="hidden sm:inline">退出</span>
+                                <span className="hidden md:inline">{t('退出', 'Sign out')}</span>
                             </Link>
                         </div>
                     </header>
@@ -334,7 +378,7 @@ export default function AdminLayout({
                                     onClick={() => setFlashMessage(null)}
                                     className="text-xs opacity-70 hover:opacity-100"
                                 >
-                                    关闭
+                                    {t('关闭', 'Dismiss')}
                                 </button>
                             </div>
                         </div>
@@ -346,12 +390,14 @@ export default function AdminLayout({
                             <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                                 {title}
                             </h1>
-                            {actions && <div className="flex items-center gap-2">{actions}</div>}
+                            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
                         </div>
                         {children}
                     </main>
                 </div>
             </div>
+
+            <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
         </>
     );
 }

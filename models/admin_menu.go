@@ -19,6 +19,7 @@ type AdminMenu struct {
 	ParentID   *int64      `json:"parent_id"`
 	Type       MenuType    `json:"type" db:",default"`
 	Title      string      `json:"title"`
+	TitleEn    *string     `json:"title_en"`
 	Icon       *string     `json:"icon"`
 	Path       *string     `json:"path"`
 	Permission *string     `json:"permission"`
@@ -36,6 +37,7 @@ type AdminMenuNode struct {
 	ParentID   *int64          `json:"parent_id"`
 	Type       MenuType        `json:"type"`
 	Title      string          `json:"title"`
+	TitleEn    *string         `json:"title_en"`
 	Icon       *string         `json:"icon"`
 	Path       *string         `json:"path"`
 	Permission *string         `json:"permission"`
@@ -92,6 +94,7 @@ func BuildMenuTree(items []AdminMenu, sidebarOnly bool) []AdminMenuNode {
 				ParentID:   m.ParentID,
 				Type:       m.Type,
 				Title:      m.Title,
+				TitleEn:    m.TitleEn,
 				Icon:       m.Icon,
 				Path:       m.Path,
 				Permission: m.Permission,

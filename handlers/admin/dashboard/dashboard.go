@@ -52,6 +52,14 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	mediaCount, err := model.Query[models.AdminAttachment]().Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	auditCount, err := model.Query[models.AdminAuditLog]().Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	recentSessions, err := model.Query[models.AdminSession]().
 		WhereGt("expires_at", now).
@@ -93,11 +101,13 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Dashboard/Index", inertia.Props{
 		"stats": map[string]any{
-			"total_admins":    totalAdmins,
-			"active_admins":   activeAdmins,
-			"total_roles":     totalRoles,
-			"total_menus":     totalMenus,
-			"online_sessions": onlineCount,
+			"total_admins":     totalAdmins,
+			"active_admins":    activeAdmins,
+			"total_roles":      totalRoles,
+			"total_menus":      totalMenus,
+			"online_sessions":  onlineCount,
+			"total_media":      mediaCount,
+			"total_audit_logs": auditCount,
 		},
 		"recentSessions": items,
 		"systemInfo": map[string]string{

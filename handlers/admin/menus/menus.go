@@ -61,6 +61,7 @@ type MenuForm struct {
 	ParentID   *int64  `json:"parent_id"`
 	Type       string  `json:"type"`
 	Title      string  `json:"title"`
+	TitleEn    *string `json:"title_en"`
 	Icon       *string `json:"icon"`
 	Path       *string `json:"path"`
 	Permission *string `json:"permission"`
@@ -74,6 +75,7 @@ func (f *MenuForm) Rules() validation.Rules {
 		rule.Field(&f.ParentID, model.Exists[models.AdminMenu]()),
 		rule.Field(&f.Type, rule.Required, rule.In("directory", "menu", "button")),
 		rule.Field(&f.Title, rule.Required, rule.Max(100)),
+		rule.Field(&f.TitleEn, rule.Max(100)),
 		rule.Field(&f.Icon, rule.Max(64)),
 		rule.Field(&f.Path, rule.Max(255)),
 		rule.Field(&f.Permission, rule.Max(120)),
@@ -108,6 +110,7 @@ func Store(r *web.Request) *web.Response {
 		ParentID:   form.ParentID,
 		Type:       models.MenuType(form.Type),
 		Title:      form.Title,
+		TitleEn:    form.TitleEn,
 		Icon:       form.Icon,
 		Path:       form.Path,
 		Permission: form.Permission,
@@ -175,6 +178,7 @@ func Update(r *web.Request) *web.Response {
 		"parent_id":  form.ParentID,
 		"type":       models.MenuType(form.Type),
 		"title":      form.Title,
+		"title_en":   form.TitleEn,
 		"icon":       form.Icon,
 		"path":       form.Path,
 		"permission": form.Permission,
