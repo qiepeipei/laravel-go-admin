@@ -147,7 +147,7 @@ func Store(r *web.Request) *web.Response {
 		ext = strings.TrimPrefix(strings.ToLower(filepath.Ext(form.File.Name)), ".")
 	}
 
-	allowedRaw := settings.String(r, "upload.allowed_extensions", "png,jpg,jpeg,webp,gif,svg,pdf,csv,txt,zip,doc,docx,xls,xlsx")
+	allowedRaw := settings.String(r, "upload.allowed_extensions", "png,jpg,jpeg,webp,gif,ico,pdf,csv,txt,zip,doc,docx,xls,xlsx")
 	allowed := strings.Split(strings.ToLower(allowedRaw), ",")
 	extAllowed := false
 	for _, item := range allowed {
@@ -206,10 +206,11 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	_ = storage.Use(att.Disk).Delete(r, att.Path)
+	disk, path := att.Disk, att.Path
 	if err := model.Delete(r, &att); err != nil {
 		return web.Fail(err)
 	}
+	_ = storage.Use(disk).Delete(r, path)
 
 	inertia.Flash(r, "toast", "文件已删除。")
 	return web.Back()

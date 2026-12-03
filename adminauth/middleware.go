@@ -127,6 +127,7 @@ func shareAdminProps(r *web.Request, admin *models.AdminUser) {
 	}
 
 	siteName := settings.String(r, "site.name", config.From(r).App.Name)
+	copyright := settings.String(r, "site.copyright", "© 2026 Laravel Go Admin")
 	inertia.Share(r, "name", siteName)
 
 	inertia.Share(r, "admin", map[string]any{
@@ -142,6 +143,7 @@ func shareAdminProps(r *web.Request, admin *models.AdminUser) {
 		},
 		"menus":       access.Menus,
 		"permissions": access.Permissions,
+		"copyright":   copyright,
 	})
 }
 

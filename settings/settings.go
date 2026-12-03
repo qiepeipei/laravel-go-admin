@@ -13,11 +13,13 @@ import (
 	"app/models"
 )
 
-const CacheKeyAll = "admin:settings:all"
+const (
+	CacheKeyAll       = "admin:settings:all"
+	CacheKeyEncrypted = "admin:settings:encrypted_keys"
+)
 
-// All returns all key-value settings cached via cache.Memo + cache.Remember, decrypting encrypted secrets transparently.
+// All returns all key-value settings cached via cache.Remember, decrypting encrypted secrets transparently.
 func All(ctx context.Context) (map[string]string, error) {
-	memo := cache.Memo(ctx)
 	return cache.Remember(
 		ctx,
 		CacheKeyAll,
@@ -42,14 +44,38 @@ func All(ctx context.Context) (map[string]string, error) {
 				}
 				out[row.Key] = *row.Value
 			}
-			_ = memo
 			return out, nil
 		},
 	)
 }
 
+// EncryptedKeys returns the set of setting keys marked is_encrypted so audit logs can redact them regardless of key name.
+func EncryptedKeys(ctx context.Context) map[string]bool {
+	keys, err := cache.Remember(
+		ctx,
+		CacheKeyEncrypted,
+		30*time.Minute,
+		func(ctx context.Context) (map[string]bool, error) {
+			rows, err := model.Query[models.AdminSetting]().WhereEq("is_encrypted", true).Get(ctx)
+			if err != nil {
+				return nil, err
+			}
+			out := make(map[string]bool, len(rows))
+			for _, row := range rows {
+				out[strings.ToLower(row.Key)] = true
+			}
+			return out, nil
+		},
+	)
+	if err != nil {
+		return nil
+	}
+	return keys
+}
+
 func Invalidate(ctx context.Context) {
 	_ = cache.Forget(ctx, CacheKeyAll)
+	_ = cache.Forget(ctx, CacheKeyEncrypted)
 }
 
 func String(ctx context.Context, key, fallback string) string {

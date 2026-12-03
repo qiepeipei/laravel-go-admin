@@ -31,8 +31,10 @@ func (f *LoginForm) Rules() validation.Rules {
 
 func Create(r *web.Request) *web.Response {
 	siteName := settings.String(r, "site.name", config.From(r).App.Name)
+	copyright := settings.String(r, "site.copyright", "© 2026 Laravel Go Admin")
 	return inertia.Render("Admin/Auth/Login", inertia.Props{
-		"siteName": siteName,
+		"siteName":  siteName,
+		"copyright": copyright,
 	})
 }
 
@@ -80,5 +82,9 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
+	if curr := adminauth.Current(r); curr != nil {
+		uid := curr.ID
+		adminauth.RecordLoginLog(r, &uid, curr.Username, models.LoginStatusSuccess, "主动安全退出")
+	}
 	return adminauth.Logout(r, "/admin/login")
 }

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 
 import { IconView } from '@/components/admin/IconView';
 import { Badge, Button } from '@/components/ui/primitives';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { AdminMenuNode } from '@/types/admin';
 
@@ -45,6 +46,7 @@ export function PermissionTree({
     onChange: (ids: number[]) => void;
     disabled?: boolean;
 }) {
+    const { t, menuTitle } = useI18n();
     const allIds = useMemo(() => collectAllIds(nodes), [nodes]);
     const parentMap = useMemo(() => buildParentMap(nodes), [nodes]);
     const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
@@ -115,13 +117,17 @@ export function PermissionTree({
                             {checked && <Check className="size-3 stroke-[2.5]" />}
                         </span>
                         {node.icon && <IconView name={node.icon} className="size-3.5 text-zinc-500" />}
-                        <span className="font-medium text-zinc-800 dark:text-zinc-200">{node.title}</span>
+                        <span className="font-medium text-zinc-800 dark:text-zinc-200">{menuTitle(node)}</span>
                         <Badge
                             variant={
                                 node.type === 'directory' ? 'secondary' : node.type === 'menu' ? 'outline' : 'warning'
                             }
                         >
-                            {node.type === 'directory' ? '目录' : node.type === 'menu' ? '菜单' : '按钮'}
+                            {node.type === 'directory'
+                                ? t('目录', 'Dir')
+                                : node.type === 'menu'
+                                  ? t('菜单', 'Menu')
+                                  : t('按钮', 'Button')}
                         </Badge>
                         {node.permission && (
                             <code className="ml-auto rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
@@ -140,16 +146,16 @@ export function PermissionTree({
         <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-950/60">
             <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/70 px-3.5 py-2 dark:border-zinc-800 dark:bg-zinc-900/60">
                 <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                    已授权 <span className="font-bold text-brand">{selectedIds.length}</span> / {allIds.length}{' '}
-                    项权限节点
+                    {t('已授权', 'Authorized')} <span className="font-bold text-brand">{selectedIds.length}</span> /{' '}
+                    {allIds.length} {t('项权限节点', 'nodes')}
                 </span>
                 {!disabled && (
                     <div className="flex items-center gap-1">
                         <Button size="sm" variant="ghost" onClick={() => onChange(allIds)} className="h-7 px-2 text-xs">
-                            全选
+                            {t('全选', 'Select All')}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => onChange([])} className="h-7 px-2 text-xs">
-                            清空
+                            {t('清空', 'Clear')}
                         </Button>
                     </div>
                 )}

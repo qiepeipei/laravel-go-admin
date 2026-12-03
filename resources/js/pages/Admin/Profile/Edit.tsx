@@ -48,7 +48,7 @@ export default function ProfileEdit({ sessions }: { sessions: DeviceSessionView[
     });
 
     const logoutOthersForm = useForm({
-        password: '',
+        logout_password: '',
     });
 
     const submitProfile = (e: FormEvent) => {
@@ -351,11 +351,11 @@ export default function ProfileEdit({ sessions }: { sessions: DeviceSessionView[
                         <Input
                             id="lo-pwd"
                             type="password"
-                            value={logoutOthersForm.data.password}
-                            onChange={(e) => logoutOthersForm.setData('password', e.target.value)}
+                            value={logoutOthersForm.data.logout_password}
+                            onChange={(e) => logoutOthersForm.setData('logout_password', e.target.value)}
                             placeholder="••••••••"
                         />
-                        <FieldError message={logoutOthersForm.errors.password} />
+                        <FieldError message={logoutOthersForm.errors.logout_password} />
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
                         <Button variant="outline" onClick={() => setLogoutOthersOpen(false)}>

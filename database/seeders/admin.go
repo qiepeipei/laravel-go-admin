@@ -292,7 +292,7 @@ func seedDefaultSettings(ctx context.Context) error {
 		{"security", "security.login_rate_limit", "每分钟最大登录尝试次数", "Max Login Attempts / Min", models.SettingTypeNumber, "5", false, 1},
 		{"security", "security.webhook_secret", "安全告警 Webhook 密钥", "Alert Webhook Secret", models.SettingTypeSecret, "", true, 2},
 		{"upload", "upload.max_size_kb", "单文件最大上传限制 (KB)", "Max Upload File Size (KB)", models.SettingTypeNumber, "5120", false, 1},
-		{"upload", "upload.allowed_extensions", "允许上传的文件后缀 (逗号分隔)", "Allowed File Extensions", models.SettingTypeText, "png,jpg,jpeg,webp,gif,svg,pdf,csv,txt,zip,doc,docx,xls,xlsx", false, 2},
+		{"upload", "upload.allowed_extensions", "允许上传的文件后缀 (逗号分隔)", "Allowed File Extensions", models.SettingTypeText, "png,jpg,jpeg,webp,gif,ico,pdf,csv,txt,zip,doc,docx,xls,xlsx", false, 2},
 	}
 
 	for _, item := range defaults {

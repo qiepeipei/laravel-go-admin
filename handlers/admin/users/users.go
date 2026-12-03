@@ -256,6 +256,7 @@ func Update(r *web.Request) *web.Response {
 		"status":   models.AdminStatus(form.Status),
 	}
 
+	var newPasswordHash string
 	passwordChanged := false
 	if form.Password != nil && *form.Password != "" {
 		hashed, err := hash.Make(r, *form.Password)
@@ -263,19 +264,30 @@ func Update(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		updates["password"] = hashed
+		newPasswordHash = hashed
 		passwordChanged = true
 	}
+
+	currAdmin := adminauth.Current(r)
+	editingSelfActive := currAdmin != nil && currAdmin.ID == target.ID && form.Status == string(models.AdminStatusActive)
 
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := model.Update(ctx, &target, updates); err != nil {
 			return err
+		}
+		if passwordChanged {
+			target.Password = newPasswordHash
 		}
 		if target.ID != 1 {
 			if _, err := model.Sync(ctx, &target, "roles", form.RoleIDs); err != nil {
 				return err
 			}
 		}
-		if passwordChanged || form.Status == string(models.AdminStatusDisabled) {
+		if form.Status == string(models.AdminStatusDisabled) {
+			if err := adminauth.ForceLogoutAll(ctx, &target); err != nil {
+				return err
+			}
+		} else if passwordChanged && !editingSelfActive {
 			if err := adminauth.ForceLogoutAll(ctx, &target); err != nil {
 				return err
 			}
@@ -284,6 +296,12 @@ func Update(r *web.Request) *web.Response {
 	})
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	if passwordChanged && editingSelfActive {
+		if err := adminauth.LogoutOtherDevices(r, &target); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	inertia.Flash(r, "toast", "管理员信息已更新。")

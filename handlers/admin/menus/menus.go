@@ -15,10 +15,11 @@ import (
 )
 
 type ParentOption struct {
-	ID    int64           `json:"id"`
-	Title string          `json:"title"`
-	Type  models.MenuType `json:"type"`
-	Depth int             `json:"depth"`
+	ID      int64           `json:"id"`
+	Title   string          `json:"title"`
+	TitleEn *string         `json:"title_en"`
+	Type    models.MenuType `json:"type"`
+	Depth   int             `json:"depth"`
 }
 
 func flattenParentOptions(nodes []models.AdminMenuNode, depth int) []ParentOption {
@@ -28,10 +29,11 @@ func flattenParentOptions(nodes []models.AdminMenuNode, depth int) []ParentOptio
 			continue
 		}
 		out = append(out, ParentOption{
-			ID:    n.ID,
-			Title: n.Title,
-			Type:  n.Type,
-			Depth: depth,
+			ID:      n.ID,
+			Title:   n.Title,
+			TitleEn: n.TitleEn,
+			Type:    n.Type,
+			Depth:   depth,
 		})
 		if len(n.Children) > 0 {
 			out = append(out, flattenParentOptions(n.Children, depth+1)...)
@@ -94,6 +96,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if form.ParentID != nil {
+		parent, err := model.Query[models.AdminMenu]().WhereEq("id", *form.ParentID).First(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if parent.Type == models.MenuTypeButton {
+			return web.Invalid("parent_id", "按钮权限节点不能作为上级父节点。")
+		}
+	}
+
 	if form.Type == string(models.MenuTypeMenu) && (form.Path == nil || *form.Path == "") {
 		return web.Invalid("path", "页面菜单必须填写前端访问路径（如 /admin/users）。")
 	}
@@ -149,16 +161,23 @@ func Update(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
-		parentMap := make(map[int64]*int64, len(allMenus))
+		menuMap := make(map[int64]models.AdminMenu, len(allMenus))
 		for _, m := range allMenus {
-			parentMap[m.ID] = m.ParentID
+			menuMap[m.ID] = m
+		}
+		if parent, ok := menuMap[*form.ParentID]; ok && parent.Type == models.MenuTypeButton {
+			return web.Invalid("parent_id", "按钮权限节点不能作为上级父节点。")
 		}
 		curr := form.ParentID
 		for curr != nil {
 			if *curr == target.ID {
 				return web.Invalid("parent_id", "不能将当前节点的子孙节点设为上级节点。")
 			}
-			curr = parentMap[*curr]
+			if node, ok := menuMap[*curr]; ok {
+				curr = node.ParentID
+			} else {
+				curr = nil
+			}
 		}
 	}
 

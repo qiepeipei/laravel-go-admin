@@ -174,6 +174,7 @@ func UpdatePassword(r *web.Request) *web.Response {
 	if err := model.Update(r, admin, db.Values{"password": hashed}); err != nil {
 		return web.Fail(err)
 	}
+	admin.Password = hashed
 
 	if err := adminauth.LogoutOtherDevices(r, admin); err != nil {
 		return web.Fail(err)
@@ -210,25 +211,25 @@ func DestroySession(r *web.Request) *web.Response {
 }
 
 type LogoutOthersForm struct {
-	Password string `json:"password"`
+	LogoutPassword string `json:"logout_password"`
 }
 
 func (f *LogoutOthersForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Password, rule.Required),
+		rule.Field(&f.LogoutPassword, rule.Required),
 	)
 }
 
 func DestroyOtherSessions(r *web.Request) *web.Response {
 	admin := adminauth.Current(r)
 
-	form, err := r.ValidateIn[LogoutOthersForm]("logoutOthers")
+	form, err := r.Validate[LogoutOthersForm]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if !hash.Check(form.Password, admin.Password) {
-		return web.Invalid("password", "密码验证失败，无法踢出其他设备。")
+	if !hash.Check(form.LogoutPassword, admin.Password) {
+		return web.Invalid("logout_password", "密码验证失败，无法踢出其他设备。")
 	}
 
 	if err := adminauth.LogoutOtherDevices(r, admin); err != nil {

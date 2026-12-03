@@ -25,7 +25,7 @@ description: Guides building new admin modules, RBAC permissions, isolated admin
 4. **Audit Logging, Dynamic Settings, i18n & Media (`P0` Core)**
    - **Audit Logging**: `adminauth.AuditLogger("<module>")` middleware automatically records `POST`/`PUT`/`PATCH`/`DELETE` mutations into `admin_audit_logs` with recursive sensitive-field redaction (`password`, `secret`, `token`, `api_key`, etc.).
    - **System Settings**: Read runtime configuration via `settings.String(ctx, "key", fallback)`, `settings.Int(...)`, or `settings.Bool(...)` (`app/settings`). Secrets stored with `type = "secret"` are AES-256 encrypted at rest via `go.laravel.com/crypt` and cached via `cache.Remember`; call `settings.Invalidate(ctx)` after mutating `admin_settings`.
-   - **Bilingual UI (`EN / 中文`)**: Use `const { locale, t } = useI18n()` from `@/lib/i18n` (`t('English text', '中文文案')`), and populate both `title` (Chinese) and `title_en` (English) when creating `admin_menus` entries.
+   - **Bilingual UI (`EN / 中文`)**: Use `const { locale, t } = useI18n()` from `@/lib/i18n` (`t('中文文案', 'English text')`), and populate both `title` (Chinese) and `title_en` (English) when creating `admin_menus` entries.
    - **Media Library**: Use `<MediaPickerModal open={...} onClose={...} accept="image/" onSelect={(item) => ...} />` from `@/components/admin/MediaPickerModal` whenever a form needs image/file selection or upload.
 
 5. **Frontend Page Structure**

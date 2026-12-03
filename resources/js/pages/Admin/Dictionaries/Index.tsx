@@ -51,8 +51,10 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
     const [selectedTypeId, setSelectedTypeId] = useState<number | null>(dictTypes[0]?.id ?? null);
     const [typeModalOpen, setTypeModalOpen] = useState(false);
     const [editingType, setEditingType] = useState<DictTypeRow | null>(null);
+    const [deletingType, setDeletingType] = useState<DictTypeRow | null>(null);
     const [itemModalOpen, setItemModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<DictItemRow | null>(null);
+    const [deletingItem, setDeletingItem] = useState<DictItemRow | null>(null);
 
     const activeType = dictTypes.find((d) => d.id === selectedTypeId) ?? dictTypes[0] ?? null;
     const activeItems = activeType?.items ?? [];
@@ -110,8 +112,14 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
         }
     };
 
-    const deleteType = (dt: DictTypeRow) => {
-        router.delete(`/admin/dictionaries/types/${dt.id}`, { preserveScroll: true });
+    const confirmDeleteType = () => {
+        if (!deletingType) {
+            return;
+        }
+        router.delete(`/admin/dictionaries/types/${deletingType.id}`, {
+            preserveScroll: true,
+            onFinish: () => setDeletingType(null),
+        });
     };
 
     const openCreateItem = () => {
@@ -162,8 +170,14 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
         }
     };
 
-    const deleteItem = (item: DictItemRow) => {
-        router.delete(`/admin/dictionaries/items/${item.id}`, { preserveScroll: true });
+    const confirmDeleteItem = () => {
+        if (!deletingItem) {
+            return;
+        }
+        router.delete(`/admin/dictionaries/items/${deletingItem.id}`, {
+            preserveScroll: true,
+            onFinish: () => setDeletingItem(null),
+        });
     };
 
     return (
@@ -229,7 +243,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                         <Can permission="admin.dicts.delete">
                                             <button
                                                 type="button"
-                                                onClick={() => deleteType(dt)}
+                                                onClick={() => setDeletingType(dt)}
                                                 className="cursor-pointer rounded-md p-1 text-red-500 opacity-75 hover:bg-red-500/10 hover:opacity-100"
                                             >
                                                 <Trash2 className="size-3.5" />
@@ -337,7 +351,7 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                                                             <Button
                                                                 size="sm"
                                                                 variant="ghost"
-                                                                onClick={() => deleteItem(item)}
+                                                                onClick={() => setDeletingItem(item)}
                                                                 className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
                                                             >
                                                                 <Trash2 className="size-3.5" />
@@ -505,6 +519,46 @@ export default function DictionariesIndex({ dictTypes }: { dictTypes: DictTypeRo
                         </Button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal
+                open={Boolean(deletingType)}
+                onClose={() => setDeletingType(null)}
+                title={t('确认删除字典类型', 'Delete Dictionary Type')}
+                description={t(
+                    `确定要删除字典「${deletingType?.name ?? ''} (${deletingType?.code ?? ''})」及其全部枚举项吗？`,
+                    `Delete dictionary "${deletingType?.code ?? ''}" and all its enum items?`,
+                )}
+                maxWidth="max-w-md"
+            >
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={() => setDeletingType(null)}>
+                        {t('取消', 'Cancel')}
+                    </Button>
+                    <Button variant="destructive" onClick={confirmDeleteType}>
+                        {t('确认删除', 'Delete')}
+                    </Button>
+                </div>
+            </Modal>
+
+            <Modal
+                open={Boolean(deletingItem)}
+                onClose={() => setDeletingItem(null)}
+                title={t('确认删除字典项', 'Delete Dictionary Item')}
+                description={t(
+                    `确定要删除枚举项「${deletingItem?.label ?? ''} (${deletingItem?.value ?? ''})」吗？`,
+                    `Delete enum item "${deletingItem?.value ?? ''}"?`,
+                )}
+                maxWidth="max-w-md"
+            >
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={() => setDeletingItem(null)}>
+                        {t('取消', 'Cancel')}
+                    </Button>
+                    <Button variant="destructive" onClick={confirmDeleteItem}>
+                        {t('确认删除', 'Delete')}
+                    </Button>
+                </div>
             </Modal>
         </AdminLayout>
     );

@@ -114,8 +114,12 @@ func Store(r *web.Request) *web.Response {
 		if err := model.Create(ctx, &role); err != nil {
 			return err
 		}
-		_, err := model.Sync(ctx, &role, "menus", form.MenuIDs)
-		return err
+		if role.Slug != models.SuperAdminRoleSlug {
+			if _, err := model.Sync(ctx, &role, "menus", form.MenuIDs); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -181,8 +185,12 @@ func Update(r *web.Request) *web.Response {
 		}); err != nil {
 			return err
 		}
-		_, err := model.Sync(ctx, &role, "menus", form.MenuIDs)
-		return err
+		if role.Slug != models.SuperAdminRoleSlug {
+			if _, err := model.Sync(ctx, &role, "menus", form.MenuIDs); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return web.Fail(err)

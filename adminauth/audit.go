@@ -5,11 +5,13 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/settings"
 )
 
 func RecordLoginLog(r *web.Request, adminUserID *int64, username string, status models.LoginLogStatus, reason string) {
@@ -114,34 +116,67 @@ func extractRedactedPayload(r *web.Request) *string {
 		return nil
 	}
 
-	sanitized := redactMap(raw)
+	encKeys := settings.EncryptedKeys(r)
+	// When creating a new secret setting, redact its initial "value" field as well.
+	isCreatingSecret := false
+	if typVal, ok := raw["type"].(string); ok && strings.EqualFold(typVal, string(models.SettingTypeSecret)) {
+		isCreatingSecret = true
+	}
+
+	sanitized := redactMap(raw, encKeys, isCreatingSecret)
 	encoded, err := json.Marshal(sanitized)
 	if err != nil {
 		return nil
 	}
 	str := string(encoded)
-	if len(str) > 4096 {
-		str = str[:4096] + "...(truncated)"
+	if utf8.RuneCountInString(str) > 4096 {
+		runes := []rune(str)
+		str = string(runes[:4096]) + "...(truncated)"
 	}
 	return &str
 }
 
-func redactMap(in map[string]any) map[string]any {
+func isSensitiveKey(k string, encryptedKeys map[string]bool, isCreatingSecret bool) bool {
+	lower := strings.ToLower(k)
+	if isCreatingSecret && lower == "value" {
+		return true
+	}
+	if encryptedKeys != nil && encryptedKeys[lower] {
+		return true
+	}
+	return strings.Contains(lower, "password") ||
+		strings.Contains(lower, "secret") ||
+		strings.Contains(lower, "token") ||
+		strings.Contains(lower, "api_key") ||
+		strings.Contains(lower, "apikey") ||
+		strings.Contains(lower, "private_key") ||
+		strings.Contains(lower, "access_key") ||
+		strings.Contains(lower, "credential")
+}
+
+func redactMap(in map[string]any, encryptedKeys map[string]bool, isCreatingSecret bool) map[string]any {
 	out := make(map[string]any, len(in))
 	for k, v := range in {
-		lower := strings.ToLower(k)
-		if strings.Contains(lower, "password") ||
-			strings.Contains(lower, "secret") ||
-			strings.Contains(lower, "token") {
+		if isSensitiveKey(k, encryptedKeys, isCreatingSecret) {
 			out[k] = "[REDACTED]"
 			continue
 		}
-		switch typed := v.(type) {
-		case map[string]any:
-			out[k] = redactMap(typed)
-		default:
-			out[k] = v
-		}
+		out[k] = redactAny(v, encryptedKeys)
 	}
 	return out
+}
+
+func redactAny(v any, encryptedKeys map[string]bool) any {
+	switch typed := v.(type) {
+	case map[string]any:
+		return redactMap(typed, encryptedKeys, false)
+	case []any:
+		arr := make([]any, len(typed))
+		for i, elem := range typed {
+			arr[i] = redactAny(elem, encryptedKeys)
+		}
+		return arr
+	default:
+		return v
+	}
 }

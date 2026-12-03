@@ -71,9 +71,9 @@
 }
 
 .dark[data-accent='emerald'] {
-    --brand-primary: #10b981;
-    --brand-hover: #34d399;
-    --brand-fg: #052e16;
+    --brand-primary: #059669;
+    --brand-hover: #10b981;
+    --brand-fg: #ffffff;
     --brand-soft: rgba(16, 185, 129, 0.16);
     --brand-border: rgba(52, 211, 153, 0.3);
     --brand-chart-2: #60a5fa;

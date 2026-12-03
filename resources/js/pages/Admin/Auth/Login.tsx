@@ -20,12 +20,13 @@ import { ACCENT_PRESETS, useAdmin, useTheme } from '@/hooks/use-admin';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-export default function Login({ siteName }: { siteName?: string }) {
+export default function Login({ siteName, copyright }: { siteName?: string; copyright?: string }) {
     const { appName } = useAdmin();
     const { theme, toggleTheme, accent, setAccent } = useTheme();
     const { locale, toggleLocale, t } = useI18n();
 
     const displaySiteName = siteName || appName;
+    const displayCopyright = copyright || '© 2026 Laravel Go Admin';
 
     const { data, setData, post, processing, errors } = useForm({
         username: 'admin',
@@ -168,7 +169,7 @@ export default function Login({ siteName }: { siteName?: string }) {
 
                     {/* Footer Tech Stack */}
                     <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-400">
-                        <span>Go 1.27 · Inertia v3 · React 19 · Tailwind CSS v4</span>
+                        <span>{displayCopyright} · Go 1.27 + Inertia v3 + React 19</span>
                         <div className="flex items-center gap-1.5">
                             <span className="mr-1 text-[11px] text-zinc-500">{t('主题色:', 'Accent:')}</span>
                             {ACCENT_PRESETS.map((p) => (

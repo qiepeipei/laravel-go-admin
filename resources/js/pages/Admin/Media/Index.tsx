@@ -29,6 +29,7 @@ export default function MediaIndex({
     const [uploading, setUploading] = useState(false);
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [previewing, setPreviewing] = useState<MediaAttachmentItem | null>(null);
+    const [deletingMedia, setDeletingMedia] = useState<MediaAttachmentItem | null>(null);
 
     const applyFilters = (overrides?: Partial<typeof filters>) => {
         router.get(
@@ -75,8 +76,14 @@ export default function MediaIndex({
         }
     };
 
-    const handleDelete = (item: MediaAttachmentItem) => {
-        router.delete(`/admin/media/${item.id}`, { preserveScroll: true });
+    const confirmDelete = () => {
+        if (!deletingMedia) {
+            return;
+        }
+        router.delete(`/admin/media/${deletingMedia.id}`, {
+            preserveScroll: true,
+            onFinish: () => setDeletingMedia(null),
+        });
     };
 
     return (
@@ -242,7 +249,7 @@ export default function MediaIndex({
                                                 <Can permission="admin.media.delete">
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleDelete(item)}
+                                                        onClick={() => setDeletingMedia(item)}
                                                         className="cursor-pointer rounded-md p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
                                                         title={t('删除文件', 'Delete file')}
                                                     >
@@ -321,6 +328,26 @@ export default function MediaIndex({
                         </div>
                     </div>
                 )}
+            </Modal>
+
+            <Modal
+                open={Boolean(deletingMedia)}
+                onClose={() => setDeletingMedia(null)}
+                title={t('确认删除媒体文件', 'Delete Media File')}
+                description={t(
+                    `确定要永久删除文件「${deletingMedia?.original_name ?? ''}」吗？存储磁盘上的物理文件也将同步移除。`,
+                    `Permanently delete "${deletingMedia?.original_name ?? ''}" from storage?`,
+                )}
+                maxWidth="max-w-md"
+            >
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={() => setDeletingMedia(null)}>
+                        {t('取消', 'Cancel')}
+                    </Button>
+                    <Button variant="destructive" onClick={confirmDelete}>
+                        {t('确认删除', 'Delete')}
+                    </Button>
+                </div>
             </Modal>
         </AdminLayout>
     );

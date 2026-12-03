@@ -43,6 +43,7 @@ export default function SettingsIndex({ settings }: { settings: SettingItem[] })
     const [values, setValues] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
     const [createOpen, setCreateOpen] = useState(false);
+    const [deletingItem, setDeletingItem] = useState<SettingItem | null>(null);
 
     useEffect(() => {
         const map: Record<string, string> = {};
@@ -95,8 +96,14 @@ export default function SettingsIndex({ settings }: { settings: SettingItem[] })
         });
     };
 
-    const handleDelete = (id: number) => {
-        router.delete(`/admin/settings/${id}`, { preserveScroll: true });
+    const confirmDelete = () => {
+        if (!deletingItem) {
+            return;
+        }
+        router.delete(`/admin/settings/${deletingItem.id}`, {
+            preserveScroll: true,
+            onFinish: () => setDeletingItem(null),
+        });
     };
 
     return (
@@ -134,7 +141,7 @@ export default function SettingsIndex({ settings }: { settings: SettingItem[] })
                             <span>{g.label}</span>
                             <span
                                 className={cn(
-                                    'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
+                                    'rounded-full px-1.5 py-0.5 font-mono text-[10px]',
                                     active
                                         ? 'bg-brand-soft text-brand'
                                         : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
@@ -252,7 +259,7 @@ export default function SettingsIndex({ settings }: { settings: SettingItem[] })
                                                     type="button"
                                                     size="icon"
                                                     variant="ghost"
-                                                    onClick={() => handleDelete(item.id)}
+                                                    onClick={() => setDeletingItem(item)}
                                                     className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40"
                                                     title={t('删除配置项', 'Delete setting')}
                                                 >
@@ -383,6 +390,26 @@ export default function SettingsIndex({ settings }: { settings: SettingItem[] })
                         </Button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal
+                open={Boolean(deletingItem)}
+                onClose={() => setDeletingItem(null)}
+                title={t('确认删除配置项', 'Delete Setting')}
+                description={t(
+                    `确定要删除自定义配置参数「${deletingItem?.key ?? ''}」吗？`,
+                    `Delete custom setting "${deletingItem?.key ?? ''}"?`,
+                )}
+                maxWidth="max-w-md"
+            >
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={() => setDeletingItem(null)}>
+                        {t('取消', 'Cancel')}
+                    </Button>
+                    <Button variant="destructive" onClick={confirmDelete}>
+                        {t('确认删除', 'Delete')}
+                    </Button>
+                </div>
             </Modal>
         </AdminLayout>
     );

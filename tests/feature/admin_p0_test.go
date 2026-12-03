@@ -193,3 +193,83 @@ func TestDictionariesAndMediaLibraryLifecycle(t *testing.T) {
 	super.From("/admin/media").Delete(fmt.Sprintf("/admin/media/%d", att.ID)).AssertRedirect("/admin/media")
 	client.AssertDatabaseMissing("admin_attachments", db.Values{"id": att.ID})
 }
+
+func TestEdgeCaseRegressionsForAuditSelfEditAndMenuTree(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("admin")
+
+	browserA := client
+	browserA.Post("/admin/login", url.Values{
+		"username": {"admin"},
+		"password": {"password"},
+	}).AssertRedirect("/admin")
+
+	browserB := client.NewBrowser()
+	browserB.Post("/admin/login", url.Values{
+		"username": {"admin"},
+		"password": {"password"},
+	}).AssertRedirect("/admin")
+
+	// 1. Custom secret setting without "secret"/"password" in key name is still redacted in audit logs
+	browserA.From("/admin/settings").PostJSON("/admin/settings", map[string]any{
+		"group_key": "custom",
+		"key":       "payment.cert_blob",
+		"label":     "支付证书",
+		"label_en":  "Payment Cert",
+		"type":      "secret",
+		"value":     "SUPER_SENSITIVE_CERT_111",
+		"sort":      20,
+	}).AssertRedirect("/admin/settings")
+
+	browserA.From("/admin/settings").PutJSON("/admin/settings", map[string]any{
+		"values": map[string]string{
+			"payment.cert_blob": "SUPER_SENSITIVE_CERT_222",
+		},
+	}).AssertRedirect("/admin/settings")
+
+	latestAudit, err := model.Query[models.AdminAuditLog]().
+		WhereEq("action", "admin.settings.update").
+		Latest("id").
+		First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if latestAudit.RequestPayload == nil || strings.Contains(*latestAudit.RequestPayload, "SUPER_SENSITIVE_CERT_222") {
+		t.Fatalf("expected encrypted custom setting value to be redacted in audit log, got: %v", latestAudit.RequestPayload)
+	}
+
+	// 2. Reject attaching a child menu under a button permission node
+	btnNode, err := model.Query[models.AdminMenu]().WhereEq("type", models.MenuTypeButton).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	browserA.From("/admin/menus").PostJSON("/admin/menus", map[string]any{
+		"parent_id": btnNode.ID,
+		"type":      "menu",
+		"title":     "非法子菜单",
+		"path":      "/admin/illegal",
+		"sort":      1,
+		"visible":   true,
+		"status":    "active",
+	}).AssertInvalid("parent_id")
+
+	// 3. Reject SVG uploads by default to prevent stored XSS
+	browserA.From("/admin/media").Upload(
+		"/admin/media",
+		url.Values{"category": {"default"}},
+		webtest.FakeFile("file", "xss.svg", 2),
+	).AssertInvalid("file")
+
+	// 4. Editing own password via Users CRUD keeps current browser signed in while revoking other browsers
+	browserA.From("/admin/users").PutJSON("/admin/users/1", map[string]any{
+		"username": "admin",
+		"name":     "超级管理员",
+		"email":    "admin@example.com",
+		"password": "updated-self-pass-99",
+		"status":   "active",
+		"role_ids": []int64{},
+	}).AssertRedirect("/admin/users")
+
+	browserA.Get("/admin").AssertOK()
+	browserB.Get("/admin").AssertRedirect("/admin/login")
+}

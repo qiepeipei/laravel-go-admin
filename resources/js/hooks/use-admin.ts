@@ -23,6 +23,7 @@ export function useAdmin(): {
     menus: AdminMenuNode[];
     permissions: string[];
     appName: string;
+    copyright: string;
     can: (permission?: string | null) => boolean;
 } {
     const page = usePage<SharedProps>();
@@ -31,6 +32,8 @@ export function useAdmin(): {
     const menus = admin?.menus ?? [];
     const permissions = admin?.permissions ?? [];
     const appName = typeof page.props.name === 'string' && page.props.name ? page.props.name : 'Laravel Go Admin';
+    const copyright =
+        typeof admin?.copyright === 'string' && admin.copyright ? admin.copyright : '© 2026 Laravel Go Admin';
 
     const can = useCallback(
         (permission?: string | null): boolean => {
@@ -48,7 +51,7 @@ export function useAdmin(): {
         [user, permissions],
     );
 
-    return { user, menus, permissions, appName, can };
+    return { user, menus, permissions, appName, copyright, can };
 }
 
 export function Can({

@@ -31,6 +31,7 @@ export interface SharedAdminData {
     user: SharedAdminUser;
     menus: AdminMenuNode[];
     permissions: string[];
+    copyright?: string;
 }
 
 export interface PaginatorLink {

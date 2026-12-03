@@ -25,6 +25,7 @@ import type { AdminMenuNode, AdminStatus, MenuType } from '@/types/admin';
 interface ParentOption {
     id: number;
     title: string;
+    title_en?: string | null;
     type: MenuType;
     depth: number;
 }
@@ -296,7 +297,8 @@ export default function MenusIndex({
                                     .map((opt) => (
                                         <option key={opt.id} value={opt.id}>
                                             {'　'.repeat(opt.depth)}
-                                            {opt.title} ({opt.type === 'directory' ? 'Dir' : 'Menu'})
+                                            {locale === 'en' && opt.title_en ? opt.title_en : opt.title} (
+                                            {opt.type === 'directory' ? 'Dir' : 'Menu'})
                                         </option>
                                     ))}
                             </Select>

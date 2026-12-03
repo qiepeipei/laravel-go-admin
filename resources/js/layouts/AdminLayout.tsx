@@ -69,10 +69,31 @@ export default function AdminLayout({
     children: ReactNode;
 }) {
     const page = usePage();
-    const { user, menus, appName } = useAdmin();
+    const { user, menus, appName, copyright } = useAdmin();
     const { theme, setTheme, toggleTheme, accent, setAccent } = useTheme();
     const { locale, toggleLocale, t, menuTitle } = useI18n();
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(() => {
+        if (typeof window === 'undefined') {
+            return false;
+        }
+        try {
+            return localStorage.getItem('admin-sidebar-collapsed') === '1';
+        } catch {
+            return false;
+        }
+    });
+
+    const toggleSidebarCollapsed = () => {
+        setCollapsed((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem('admin-sidebar-collapsed', next ? '1' : '0');
+            } catch {
+                // ignore storage restrictions
+            }
+            return next;
+        });
+    };
     const [mobileOpen, setMobileOpen] = useState(false);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [openDirs, setOpenDirs] = useState<Record<number, boolean>>({});
@@ -233,6 +254,15 @@ export default function AdminLayout({
                         </p>
                     </div>
                 )}
+                {mobileOpen && (
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen(false)}
+                        className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 lg:hidden dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    >
+                        <X className="size-4" />
+                    </button>
+                )}
             </div>
 
             {/* Sidebar Quick Search */}
@@ -387,7 +417,7 @@ export default function AdminLayout({
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setCollapsed((v) => !v)}
+                                    onClick={toggleSidebarCollapsed}
                                     className="hidden cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 lg:inline-flex dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                                     title={
                                         collapsed
@@ -593,6 +623,11 @@ export default function AdminLayout({
                             </div>
                             {children}
                         </main>
+
+                        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 px-4 py-3 text-[11px] text-zinc-400 lg:px-6 dark:border-zinc-800/70 dark:text-zinc-500">
+                            <span>{copyright}</span>
+                            <span className="font-mono">Ctrl / ⌘ + K</span>
+                        </footer>
                     </div>
                 </div>
             </div>

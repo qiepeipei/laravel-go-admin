@@ -100,7 +100,9 @@ func Attempt(r *web.Request, identifier, password string, remember bool) (*Login
 
 	if hash.NeedsRehash(r, admin.Password) {
 		if rehashed, err := hash.Make(r, password); err == nil {
-			_ = model.Update(r, &admin, db.Values{"password": rehashed})
+			if uErr := model.Update(r, &admin, db.Values{"password": rehashed}); uErr == nil {
+				admin.Password = rehashed
+			}
 		}
 	}
 
@@ -163,6 +165,7 @@ func StartSessionFor(r *web.Request, admin *models.AdminUser, remember bool) (*L
 			if err := model.Update(r, admin, db.Values{"remember_token": remToken}); err != nil {
 				return nil, err
 			}
+			admin.RememberToken = &remToken
 		}
 		payload := strconv.FormatInt(admin.ID, 10) + "|" + remToken + "|" + PasswordFingerprint(admin.Password)
 		res.RememberCookie = buildRememberCookie(payload)
@@ -194,8 +197,10 @@ func clearAdminSessionKeys(r *web.Request) {
 
 // RedirectIntended redirects to the originally requested /admin URL before login, or falls back to /admin.
 func RedirectIntended(r *web.Request, fallback string) *web.Response {
-	if intended, ok := r.Session().Pull[string](SessionKeyIntended); ok && strings.HasPrefix(intended, "/admin") {
-		return web.Redirect(intended)
+	if intended, ok := r.Session().Pull[string](SessionKeyIntended); ok {
+		if intended == "/admin" || strings.HasPrefix(intended, "/admin/") || strings.HasPrefix(intended, "/admin?") {
+			return web.Redirect(intended)
+		}
 	}
 	return web.Redirect(fallback)
 }
@@ -218,6 +223,7 @@ func LogoutOtherDevices(r *web.Request, admin *models.AdminUser) error {
 	if err := model.Update(r, admin, db.Values{"remember_token": newRemToken}); err != nil {
 		return err
 	}
+	admin.RememberToken = &newRemToken
 
 	q := model.Query[models.AdminSession]().WhereEq("admin_user_id", admin.ID)
 	if currSess := CurrentSession(r); currSess != nil {

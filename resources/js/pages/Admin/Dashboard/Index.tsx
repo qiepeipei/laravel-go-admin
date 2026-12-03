@@ -302,7 +302,7 @@ export default function DashboardIndex({
             {/* Interactive Charts Row */}
             <div className="grid gap-4 lg:grid-cols-12">
                 {/* 7-Day Activity Smooth Area Chart */}
-                <Card className="lg:col-span-7">
+                <Card className="min-w-0 lg:col-span-7">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <div>
                             <CardTitle className="flex items-center gap-2">
@@ -360,12 +360,20 @@ export default function DashboardIndex({
                                     <Tooltip
                                         contentStyle={{
                                             backgroundColor: isDark
-                                                ? 'rgba(24, 24, 27, 0.95)'
-                                                : 'rgba(255, 255, 255, 0.96)',
+                                                ? 'rgba(24, 24, 27, 0.96)'
+                                                : 'rgba(255, 255, 255, 0.97)',
                                             borderColor: isDark ? '#27272a' : '#e4e4e7',
                                             borderRadius: '12px',
                                             fontSize: '12px',
-                                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.15)',
+                                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.18)',
+                                        }}
+                                        labelStyle={{
+                                            color: isDark ? '#f4f4f5' : '#18181b',
+                                            fontWeight: 600,
+                                            marginBottom: 4,
+                                        }}
+                                        itemStyle={{
+                                            color: isDark ? '#e4e4e7' : '#3f3f46',
                                         }}
                                     />
                                     <Area
@@ -393,7 +401,7 @@ export default function DashboardIndex({
                 </Card>
 
                 {/* System Resource & RBAC Composition Bar Chart */}
-                <Card className="lg:col-span-5">
+                <Card className="min-w-0 lg:col-span-5">
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2">
                             <FolderTree className="size-4 text-brand" />
@@ -436,11 +444,20 @@ export default function DashboardIndex({
                                         }}
                                         contentStyle={{
                                             backgroundColor: isDark
-                                                ? 'rgba(24, 24, 27, 0.95)'
-                                                : 'rgba(255, 255, 255, 0.96)',
+                                                ? 'rgba(24, 24, 27, 0.96)'
+                                                : 'rgba(255, 255, 255, 0.97)',
                                             borderColor: isDark ? '#27272a' : '#e4e4e7',
                                             borderRadius: '12px',
                                             fontSize: '12px',
+                                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.18)',
+                                        }}
+                                        labelStyle={{
+                                            color: isDark ? '#f4f4f5' : '#18181b',
+                                            fontWeight: 600,
+                                            marginBottom: 4,
+                                        }}
+                                        itemStyle={{
+                                            color: isDark ? '#e4e4e7' : '#3f3f46',
                                         }}
                                     />
                                     <Bar dataKey="count" name={t('数量', 'Count')} radius={[0, 8, 8, 0]} barSize={20}>
