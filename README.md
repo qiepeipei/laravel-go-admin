@@ -1,42 +1,56 @@
 <div align="center">
 
-# Laravel Go Admin
+# Laravel Go Admin (`laravel-go-admin`)
 
-**A modern, batteries-included open-source admin panel starter kit built on official [Laravel for Go](https://laravel.com/go/docs).**
+**A modern, batteries-included open-source Golang RBAC admin panel & dashboard starter kit built on official [Laravel for Go (`go.laravel.com`)](https://laravel.com/go/docs).**
 
 [![Go Version](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Laravel Go](https://img.shields.io/badge/Laravel_Go-v0.1+-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
-[![Inertia v3](https://img.shields.io/badge/Inertia-v3-9553E9)](https://inertiajs.com/)
+[![Laravel for Go](https://img.shields.io/badge/Laravel_for_Go-v0.1+-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
+[![Inertia v3](https://img.shields.io/badge/Inertia.js-v3-9553E9)](https://inertiajs.com/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![S3 & R2 Ready](https://img.shields.io/badge/Storage-Local_%7C_S3_%7C_R2_%7C_OSS-F38020?logo=cloudflare&logoColor=white)](#universal-s3--oss-object-storage)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](./LICENSE)
 
-**English** | [简体中文](./README.zh-CN.md)
+**English** | [简体中文 (Simplified Chinese)](./README.zh-CN.md)
 
 </div>
 
+<br />
+
+<p align="center">
+  <img src="./docs/screenshots/dashboard-en.png" alt="Laravel Go Admin (laravel-go-admin) Dashboard Overview — Go RBAC Admin Panel built with Laravel for Go, Inertia v3, React 19, and Tailwind CSS v4" width="100%" />
+</p>
+
 ---
 
-## Overview
+## What is Laravel Go Admin?
 
-**Laravel Go Admin** is a production-ready full-stack management system starter kit powered by **Go 1.27+**, **Inertia v3**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (`shadcn/ui` design language). It ships as a single-binary-capable application with physically isolated admin authentication, real-time multi-device session control, fine-grained RBAC permissions, dark/light mode, and built-in AI coding agent skills.
+**Laravel Go Admin** (`laravel-go-admin`) is a production-ready, full-stack **Go admin panel and back-office management template** built natively on the official **[Laravel for Go](https://laravel.com/go/docs)** framework (`go.laravel.com`), **Inertia.js v3**, **React 19**, **TypeScript**, **Radix UI (`shadcn/ui`)**, **Recharts**, and **Tailwind CSS v4**.
 
-## Key Features
+Unlike traditional Go web projects that require stitching together a dozen third-party routers, ORMs, JWT wrappers, and separate SPA API clients, `laravel-go-admin` compiles into a **single self-contained Go binary** while delivering a SaaS-grade developer experience out of the box:
 
-- **Native Full-Stack, Zero API Boilerplate** — Built directly on Laravel Go's `net/http` foundation with Inertia v3, React 19, TypeScript, and Vite Plus (Rolldown) for millisecond builds without maintaining a duplicated REST glue layer.
-- **Physically Isolated Admin Guard (`app/adminauth`)** — Dedicated `admin_users` table and isolated Session / Remember-Cookie guard, leaving Laravel's default `users` table and `auth.Session[models.User]` clean for customer-facing web and API features.
-- **Multi-Device Session Tracking & Instant Kickout (`admin_sessions`)**
-  - Tracks active browser/OS, IP address, and last active timestamp per device;
-  - Supports **single-device kickout** and **one-click logout of all other devices** from the personal security center;
-  - Rotates password-hash fingerprints on password change or account suspension so other active sessions are invalidated on their very next request;
-  - Enables Inertia `EncryptHistory` to prevent browser "Back" button data leaks after signing out.
-- **3-in-1 RBAC Permission Tree** — Unified hierarchical model for **Directories**, **Page Menus**, and **Button Permission Codes**, backed by transactional `model.Sync`, compile-time type-safe `auth.Ability[models.AdminUser]` policies, built-in super-admin protection hooks, and `<Can permission="...">` React guards.
-- **Security Audit Center (`admin_audit_logs` & `admin_login_logs`)** — Non-intrusive `AuditLogger` middleware automatically captures mutating admin actions with latency, HTTP status, and recursively redacted request JSON snapshots, paired with full login attempt & rate-limit tracking.
-- **Dynamic Settings & Data Dictionaries** — Grouped runtime configuration (`app/settings`) backed by `cache.Remember` and **AES-256 encrypted secrets** (`crypt`), plus a split-pane Data Dictionary manager with live badge previews.
-- **Universal S3-Compatible OSS & Media Library (`app/filestore` & `admin_attachments`)** — Dynamic zero-restart switch between local `public` storage and any S3-compatible object store (**Cloudflare R2**, **AWS S3**, **Aliyun OSS**, **Tencent COS**, **Huawei OBS**, **MinIO**) with one-click live connectivity testing, AES-256 encrypted credentials, smart endpoint normalization, and a reusable `<MediaPickerModal />` component; once enabled, every upload endpoint (media assets, admin avatars, etc.) routes through OSS automatically.
-- **Multi-Accent SaaS UI, Instant Bilingual (`EN / 中文`) & `⌘K` Command Palette** — Sidebar-Inset modern layout with 5 live brand color presets, Recharts telemetry visualizations, Radix UI primitives, zero-reload English / Simplified Chinese switching, and a `Ctrl/⌘ + K` global search & command palette.
-- **Multi-Database Drivers Out of the Box** — Ships with pure-Go CGO-free **SQLite** enabled by default for instant zero-config setup, alongside **PostgreSQL** and **MySQL / MariaDB** drivers switchable via a single `DATABASE_URL` environment variable.
-- **AI-Ready Architecture** — Includes `AGENTS.md` and `.agents/skills/` (with a dedicated `admin-panel` skill) so AI coding agents automatically follow your RBAC, safe sorting, and UI conventions when building new modules.
+- Physically isolated `/admin` authentication guard & multi-device session revocation
+- Fine-grained 3-in-1 **RBAC** permission tree (Directories, Routes & Action Buttons)
+- Non-intrusive **Security & Operation Audit Logs** with automatic recursive secret redaction
+- Runtime **AES-256 encrypted System Settings** & split-pane **Data Dictionaries**
+- Zero-restart **Universal S3-Compatible Object Storage** (Cloudflare R2, AWS S3, Aliyun OSS, Tencent COS, MinIO)
+- Real-time **English / 中文** bilingual UI switching, **5 live brand color themes**, Dark Mode & `Ctrl/⌘ + K` command palette
+
+---
+
+## Core Features
+
+| Module | Highlights |
+| :--- | :--- |
+| **Isolated Admin Auth (`app/adminauth`)** | Dedicated `admin_users` & `admin_sessions` tables completely decoupled from foreground `users` (`auth.Session[models.User]`), preventing cross-guard privilege leaks. |
+| **Multi-Device Session Control** | Tracks device OS/browser, IP address, and last active timestamp; supports single-device kickout, one-click sign-out of other devices, password-fingerprint rotation, and Inertia `EncryptHistory`. |
+| **3-in-1 RBAC Governance** | Unified tree for **Directories**, **Page Menus**, and **Button Permission Codes**, enforced on both backend (`auth.Ability[models.AdminUser]`) and frontend (`<Can permission="...">`). |
+| **Security Audit Center** | Automatic `AuditLogger` middleware records HTTP method, route, latency, status code, and redacted JSON payloads (`[REDACTED]` for passwords, tokens, API keys & encrypted settings), plus login & rate-limit trails. |
+| **Dynamic Settings & Dictionaries** | Cached key-value runtime configuration (`cache.Remember`) with **AES-256-GCM encryption at rest** (`go.laravel.com/crypt`), paired with a visual Data Dictionary enum & badge manager. |
+| **Universal S3 / OSS Media Hub** | Switch live between local `public` disk and any S3v4 object store (**Cloudflare R2**, **AWS S3**, **Aliyun OSS**, **Tencent COS**, **Huawei OBS**, **MinIO**) with 1-click connectivity probing; routes both media uploads and admin avatars automatically. |
+| **Modern SaaS UI & Telemetry** | Floating Sidebar-Inset layout, Recharts 7-day activity area & governance bar charts, Radix UI popovers/switches/drawers, 5 live accent presets, anti-FOUC dark mode, `EN / 中文` instant i18n, and `⌘K` palette. |
+| **SQLite / PostgreSQL / MySQL** | Pure-Go CGO-free **SQLite** enabled by default for zero-config startup; switch to **PostgreSQL** or **MySQL / MariaDB** via a single `DATABASE_URL` line. |
 
 ---
 
@@ -44,7 +58,7 @@
 
 - **Go** `1.27+`
 - **Node.js** `22.18+` / `24.11+` / `26+`
-- **Laravel CLI** *(optional — every command can also be run directly via `go run . <command>`)*
+- **Laravel CLI** *(optional — every command also runs directly via `go run . <command>`)*
 
 ```bash
 # Install Laravel CLI on macOS / Linux
@@ -58,7 +72,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex
 
 ## 30-Second Quick Start
 
-By default, the project uses pure-Go **SQLite** (`storage/database.sqlite`), so you can launch it immediately without installing an external database server:
+By default, `laravel-go-admin` uses pure-Go **SQLite** (`storage/database.sqlite`), so you can run it immediately with zero external database setup:
 
 ```bash
 # 1. Clone the repository and install frontend dependencies
@@ -67,26 +81,38 @@ cd laravel-go-admin
 cp .env.example .env
 npm install
 
-# 2. Generate APP_KEY and run migrations with RBAC seeders
+# 2. Generate APP_KEY and run database migrations + RBAC seeders
 laravel key:generate
 laravel migrate:fresh --seed
 
-# 3. Start the full-stack hot-reload dev server (Go Web + Queue + Vite Plus)
+# 3. Launch the full-stack hot-reload dev environment (Go Web + Queue + Vite Plus)
 laravel dev
 ```
 
-Visit **`http://127.0.0.1:8000/admin`** in your browser and sign in with one of the seeded demo accounts:
+Open **`http://127.0.0.1:8000/admin`** in your browser and sign in with the seeded demo accounts:
 
 | Role | Username | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
-| **Super Admin** | `admin` | `password` | Full access to all menus and actions (`*`, protected from deletion) |
-| **Operator** | `operator` | `password` | Can view modules and create/edit admin users; destructive deletes & role edits are restricted |
+| **Super Admin** | `admin` | `password` | Full wildcard access (`*`) across all modules; protected from deletion |
+| **Operator** | `operator` | `password` | Can manage users, dictionaries, and media uploads; destructive deletes & role edits are restricted |
+
+> Prefer Chinese UI? Click the **`中文 / EN`** toggle in the top-right header at any time — [view the Chinese dashboard preview in README.zh-CN.md](./README.zh-CN.md).
+
+---
+
+## Universal S3 / OSS Object Storage
+
+Configure cloud storage directly in **`/admin/settings` → `Upload & S3 OSS`** without restarting the Go process:
+
+1. Select **S3-Compatible OSS** as the global storage driver (`upload.driver = s3`).
+2. Pick a quick provider preset (**Cloudflare R2**, **Aliyun OSS**, **Tencent COS**, **AWS S3**, or **MinIO**) and enter your **Endpoint**, **Bucket**, **Access Key ID**, **Secret Access Key** *(AES-256 encrypted in DB)*, and optional **Public / CDN URL** (e.g., `https://pub-xxxx.r2.dev`).
+3. Click **Test S3 Connection** to run a live write/delete probe and preview the generated public URL, then click **Save Changes**. Every upload endpoint (Media Library, `<MediaPickerModal />`, and Profile Avatars) automatically routes to your bucket.
 
 ---
 
 ## Switching Databases (SQLite / PostgreSQL / MySQL)
 
-`sqlite.Driver`, `postgres.Driver`, and `mysql.Driver` are all pre-registered in `bootstrap/app.go`. Simply update `DATABASE_URL` in `.env` and run `laravel migrate --seed`:
+`sqlite.Driver`, `postgres.Driver`, and `mysql.Driver` are pre-registered in `bootstrap/app.go`. Update `DATABASE_URL` in `.env` and run `laravel migrate --seed`:
 
 ```dotenv
 # SQLite (Default zero-config local setup)
@@ -101,62 +127,64 @@ DATABASE_URL=mysql://root:secret@127.0.0.1:3306/laravel_go_admin
 
 ---
 
-## CLI & Quality Commands
+## CLI & Automated Quality Suite
 
 ```bash
-# Inspect all registered /admin routes and middleware
+# List all /admin routes and attached middleware
 laravel route:list --path=admin
 
-# Reset an admin user's password and revoke all active sessions via CLI
-laravel admin:reset-password
+# Emergency CLI password reset (rotates hash & revokes all active sessions)
 laravel admin:reset-password --username=admin --password=new-password-123
 
-# Run the Go feature test suite (auth isolation, rate limits, multi-device kickout, RBAC 403)
-go test ./...
+# Run end-to-end Go feature tests (guard isolation, multi-device kickout, RBAC, audit redaction, S3v4 OSS)
+go test -v ./...
 go vet ./...
 
-# Run TypeScript typecheck and Vite Plus lint/format checks
+# Run TypeScript typecheck and Vite Plus (Oxlint + Oxfmt) checks
 npm run types:check
 npm run check
 ```
 
 ---
 
-## Production Single-Binary Build
+## Production Single-Binary Deployment
 
-Views and schema dumps are embedded via `//go:embed`. Compile your frontend assets and build a self-contained Go binary:
+Views, migrations, and seeders compile into a single Go binary:
 
 ```bash
 npm run build
 go build -o laravel-go-admin .
 
-# Run migrations and start the production server
 ./laravel-go-admin migrate --force
 ./laravel-go-admin
 ```
 
 ---
 
-## Project Structure
+## Project Architecture
 
 ```text
-├── adminauth/             # Isolated admin Session/Cookie guard, multi-device sessions & RBAC resolver
-├── bootstrap/app.go       # Application wiring (drivers, routes, middleware, migrations, seeders, commands)
-├── commands/              # Custom console commands (e.g., admin:reset-password)
-├── database/
-│   ├── migrations/        # Forward-only database schema migrations
-│   ├── seeders/           # Default super-admin, demo roles & RBAC menu/button permission tree seeders
-│   └── factories/         # Model factories for testing
-├── handlers/admin/        # Admin HTTP handlers (sessions, dashboard, users, roles, menus, profile)
-├── models/                # ORM models, relationships & super-admin protection hooks
-├── policies/              # Compile-time typed auth.Ability[models.AdminUser] authorization policies
-├── queryutil/             # Safe pagination and column allow-list sorting helpers
-├── resources/js/          # Inertia v3 + React 19 + Tailwind v4 (shadcn/ui style) frontend source
-├── routes/admin.go        # /admin route group & permission middleware definitions
-└── tests/feature/         # End-to-end HTTP feature tests
+├── adminauth/             # Physically isolated admin guard, multi-device sessions, RBAC & AuditLogger
+├── bootstrap/app.go       # Application wiring (DB drivers, routes, middleware, migrations, seeders, CLI)
+├── commands/              # Custom Artisan-style CLI commands (admin:reset-password)
+├── database/              # Forward-only schema migrations, model factories & RBAC/dict/setting seeders
+├── docs/screenshots/      # Dashboard UI previews (English & Simplified Chinese)
+├── filestore/             # Universal S3v4 / R2 / OSS / Local dynamic storage router & probe engine
+├── handlers/admin/        # Resource handlers (dashboard, users, roles, menus, settings, dicts, media, audits, profile)
+├── models/                # Typed ORM models, relationships & protected-record hooks
+├── policies/              # Compile-time typed auth.Ability[models.AdminUser] policies
+├── queryutil/             # Column allow-list sorting & pagination helpers
+├── resources/js/          # Inertia v3 + React 19 + Radix UI + Recharts + Tailwind v4 frontend
+├── routes/admin.go        # /admin route group & RBAC middleware bindings
+├── settings/              # Cached runtime settings reader with transparent AES-256 decryption
+└── tests/feature/         # Full-stack HTTP feature & S3 OSS regression tests
 ```
 
 ---
+
+## Keywords & Topics
+
+`laravel-go` · `laravel-go-admin` · `golang-admin` · `go-admin-panel` · `rbac-dashboard` · `inertiajs-react` · `tailwindcss-v4` · `shadcn-ui` · `cloudflare-r2` · `s3-storage`
 
 ## License
 
