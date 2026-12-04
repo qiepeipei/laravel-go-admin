@@ -291,8 +291,17 @@ func seedDefaultSettings(ctx context.Context) error {
 		{"basic", "site.copyright", "页脚版权声明", "Footer Copyright", models.SettingTypeText, "© 2026 Laravel Go Admin", false, 2},
 		{"security", "security.login_rate_limit", "每分钟最大登录尝试次数", "Max Login Attempts / Min", models.SettingTypeNumber, "5", false, 1},
 		{"security", "security.webhook_secret", "安全告警 Webhook 密钥", "Alert Webhook Secret", models.SettingTypeSecret, "", true, 2},
+		{"upload", "upload.driver", "默认存储引擎 (local / s3)", "Storage Driver (local / s3)", models.SettingTypeText, "local", false, 0},
 		{"upload", "upload.max_size_kb", "单文件最大上传限制 (KB)", "Max Upload File Size (KB)", models.SettingTypeNumber, "5120", false, 1},
 		{"upload", "upload.allowed_extensions", "允许上传的文件后缀 (逗号分隔)", "Allowed File Extensions", models.SettingTypeText, "png,jpg,jpeg,webp,gif,ico,pdf,csv,txt,zip,doc,docx,xls,xlsx", false, 2},
+		{"upload", "upload.s3_endpoint", "S3 API 服务端点 (Endpoint)", "S3 API Endpoint", models.SettingTypeText, "", false, 10},
+		{"upload", "upload.s3_bucket", "S3 存储桶名称 (Bucket)", "Bucket Name", models.SettingTypeText, "", false, 11},
+		{"upload", "upload.s3_region", "S3 区域标识 (Region)", "S3 Region", models.SettingTypeText, "auto", false, 12},
+		{"upload", "upload.s3_access_key", "S3 Access Key ID", "Access Key ID", models.SettingTypeText, "", false, 13},
+		{"upload", "upload.s3_secret_key", "S3 Secret Access Key", "Secret Access Key", models.SettingTypeSecret, "", true, 14},
+		{"upload", "upload.s3_public_url", "公开访问域名 / CDN 域名", "Public Base / CDN URL", models.SettingTypeText, "", false, 15},
+		{"upload", "upload.s3_path_style", "寻址风格 (auto / true / false)", "Path-Style Mode", models.SettingTypeText, "auto", false, 16},
+		{"upload", "upload.s3_prefix", "存储目录前缀 (可选)", "Object Key Prefix", models.SettingTypeText, "", false, 17},
 	}
 
 	for _, item := range defaults {

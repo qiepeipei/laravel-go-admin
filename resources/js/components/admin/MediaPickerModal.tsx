@@ -3,10 +3,12 @@ import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'reac
 
 import { Button, Input, Modal } from '@/components/ui/primitives';
 import { useI18n } from '@/lib/i18n';
+import { xsrfHeaders } from '@/lib/utils';
 import type { Paginated } from '@/types/admin';
 
 export interface MediaAttachmentItem {
     id: number;
+    disk?: string;
     category: string;
     original_name: string;
     path: string;
@@ -95,7 +97,7 @@ export function MediaPickerModal({
                 method: 'POST',
                 body: fd,
                 credentials: 'same-origin',
-                headers: { Accept: 'application/json' },
+                headers: { Accept: 'application/json', ...xsrfHeaders() },
             });
             if (resp.ok) {
                 const created = (await resp.json()) as MediaAttachmentItem;

@@ -33,8 +33,8 @@
 - **三合一 RBAC 权限模型** — 统一树形结构管理「目录分组 · 页面路由 · 按钮级权限码」，配合 `model.Sync` 事务级关联同步、后端 `auth.Ability[models.AdminUser]` 编译期类型安全策略、超管防误删保护钩子与前端 `<Can permission="...">` 组件实现前后端双重权限闭环。
 - **全链路安全审计中心 (`admin_audit_logs` & `admin_login_logs`)** — 无侵入 `AuditLogger` 中间件自动记录后台写操作模块、耗时、状态码及自动脱敏的 JSON 请求载荷快照，同时完整追踪登录成功、失败与限流拦截记录。
 - **动态系统配置与数据字典** — 支持分组管理运行时参数（`app/settings` 自动联动 `cache` 缓存与 `crypt` **AES-256 敏感密钥加密落库**），并提供分栏式数据字典与徽标样式管理。
-- **统一媒体文件库 (`admin_attachments`)** — 基于 `go.laravel.com/storage`（兼容本地 `public` 磁盘与 S3 / R2 / MinIO 对象存储）的可视化媒体库，内置可复用的 `<MediaPickerModal />` 弹窗选择组件。
-- **后台界面中英双语切换 (`EN / 中文`) + `⌘K` 全局命令面板** — 基于 React 19 `useSyncExternalStore` 实现无刷新毫秒级中英切换，支持 `Ctrl/⌘ + K` 键盘全局模糊搜索菜单与快捷指令。
+- **通用 S3 / OSS 对象存储动态切流与媒体库 (`app/filestore` & `admin_attachments`)** — 后台可视化配置并一键探测连通性，零重启无缝兼容 **Cloudflare R2**、**阿里云 OSS**、**腾讯云 COS**、**AWS S3**、**华为云 OBS** 与 **MinIO** 等全部 S3 协议存储（支持 R2 控制台带桶路径地址自动解析与密钥 AES-256 加密落盘）；启用后全站所有上传接口（媒体中心、管理员头像等）自动切流至 OSS，并内置可复用的 `<MediaPickerModal />` 组件。
+- **多品牌色现代 SaaS 界面、双语切换 (`EN / 中文`) + `⌘K` 命令面板** — 采用悬浮内嵌工作区（Sidebar Inset）布局，内置 5 套实时品牌主题色切换、Recharts 可视化趋势图表、Radix UI 交互组件、零刷新中英文切换及 `Ctrl/⌘ + K` 全局命令搜索面板。
 - **三数据库驱动开箱切换** — 同时内置纯 Go 版 **SQLite**（无需 CGO，Clone 即跑）、**PostgreSQL** 与 **MySQL / MariaDB** 驱动，一行 `.env` 切换开发与生产环境。
 - **AI-Ready 架构** — 内置版本匹配的框架技能包与 `.agents/skills/admin-panel` 后台扩展指南，让 AI Agent 扩展业务模块时自动遵循项目的鉴权、白名单排序与 UI 规范。
 

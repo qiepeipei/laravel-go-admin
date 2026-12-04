@@ -11,9 +11,9 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/log"
 	"go.laravel.com/model"
-	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
+	"app/filestore"
 	"app/models"
 	"app/settings"
 )
@@ -106,8 +106,9 @@ func AvatarPublicURL(r *web.Request, avatarPath *string) *string {
 	if avatarPath == nil || *avatarPath == "" {
 		return nil
 	}
-	u, err := storage.Use("public").URL(r, *avatarPath)
-	if err != nil || u == "" {
+	diskName, relPath := filestore.DecodeAvatarRef(*avatarPath)
+	u := filestore.ResolveURL(r, diskName, relPath)
+	if u == "" {
 		return nil
 	}
 	return &u

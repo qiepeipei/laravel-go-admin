@@ -76,6 +76,7 @@ func registerAdminRoutes(route *routing.Router) {
 		Name("settings.index").
 		WithHead(head.Head{Title: "System Settings"})
 	authed.Put("/settings", settingshandler.UpdateBatch).Name("settings.update")
+	authed.Post("/settings/test-s3", settingshandler.TestS3).Name("settings.test_s3")
 	authed.Post("/settings", settingshandler.Store).Name("settings.store")
 	authed.Delete("/settings/{setting}", settingshandler.Destroy).
 		Where("setting", routing.Number).

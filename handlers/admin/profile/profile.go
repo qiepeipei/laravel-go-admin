@@ -8,12 +8,12 @@ import (
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/adminauth"
+	"app/filestore"
 	"app/models"
 )
 
@@ -122,20 +122,21 @@ func UpdateAvatar(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	publicDisk := storage.Use("public")
-	path, err := form.Avatar.Store(r, publicDisk, "admin-avatars")
+	diskName, path, _, err := filestore.StoreUpload(r, form.Avatar, "admin-avatars")
 	if err != nil {
 		return web.Fail(err)
 	}
+	storedRef := filestore.EncodeAvatarRef(diskName, path)
 
 	oldAvatar := admin.Avatar
-	if err := model.Update(r, admin, db.Values{"avatar": path}); err != nil {
-		_ = publicDisk.Delete(r, path)
+	if err := model.Update(r, admin, db.Values{"avatar": storedRef}); err != nil {
+		_ = filestore.Delete(r, diskName, path)
 		return web.Fail(err)
 	}
 
-	if oldAvatar != nil && *oldAvatar != "" && *oldAvatar != path {
-		_ = publicDisk.Delete(r, *oldAvatar)
+	if oldAvatar != nil && *oldAvatar != "" && *oldAvatar != storedRef {
+		oldDisk, oldPath := filestore.DecodeAvatarRef(*oldAvatar)
+		_ = filestore.Delete(r, oldDisk, oldPath)
 	}
 
 	inertia.Flash(r, "toast", "头像上传成功。")

@@ -1,5 +1,16 @@
 import { router } from '@inertiajs/react';
-import { Check, Copy, ExternalLink, FileText, Image as ImageIcon, Search, Trash2, Upload } from 'lucide-react';
+import {
+    Check,
+    Cloud,
+    Copy,
+    ExternalLink,
+    FileText,
+    HardDrive,
+    Image as ImageIcon,
+    Search,
+    Trash2,
+    Upload,
+} from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
 
 import { type MediaAttachmentItem, formatBytes } from '@/components/admin/MediaPickerModal';
@@ -14,10 +25,12 @@ import type { Paginated } from '@/types/admin';
 export default function MediaIndex({
     attachments,
     maxUploadKB,
+    storageDriver = 'local',
     filters,
 }: {
     attachments: Paginated<MediaAttachmentItem>;
     maxUploadKB: number;
+    storageDriver?: 'local' | 's3';
     filters: { search: string; category: string; kind: string };
 }) {
     const { t } = useI18n();
@@ -91,30 +104,45 @@ export default function MediaIndex({
             title={t('媒体文件库', 'Media Asset Library')}
             breadcrumbs={[{ label: t('系统管理', 'System') }, { label: t('媒体文件库', 'Media Library') }]}
             actions={
-                <Can permission="admin.media.upload">
-                    <div className="flex items-center gap-2">
-                        <Select
-                            value={uploadCategory}
-                            onChange={(e) => setUploadCategory(e.target.value)}
-                            className="h-9 w-36 text-xs"
-                        >
-                            <option value="default">{t('默认分类', 'Default')}</option>
-                            <option value="banner">{t('横幅海报', 'Banner')}</option>
-                            <option value="avatar">{t('头像素材', 'Avatar')}</option>
-                            <option value="document">{t('文档附件', 'Document')}</option>
-                        </Select>
-                        <Button disabled={uploading} onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="size-4" />
-                            {uploading
-                                ? t('正在上传...', 'Uploading...')
-                                : t(
-                                      `上传文件 (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
-                                      `Upload (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
-                                  )}
-                        </Button>
-                        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileUpload} />
-                    </div>
-                </Can>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={storageDriver === 's3' ? 'default' : 'secondary'} className="h-8 gap-1.5 px-2.5">
+                        {storageDriver === 's3' ? (
+                            <>
+                                <Cloud className="size-3.5" />
+                                {t('当前直传: S3 / OSS', 'Active: S3 / OSS')}
+                            </>
+                        ) : (
+                            <>
+                                <HardDrive className="size-3.5" />
+                                {t('当前存储: 本地磁盘', 'Active: Local Disk')}
+                            </>
+                        )}
+                    </Badge>
+                    <Can permission="admin.media.upload">
+                        <div className="flex items-center gap-2">
+                            <Select
+                                value={uploadCategory}
+                                onChange={(e) => setUploadCategory(e.target.value)}
+                                className="h-9 w-36 text-xs"
+                            >
+                                <option value="default">{t('默认分类', 'Default')}</option>
+                                <option value="banner">{t('横幅海报', 'Banner')}</option>
+                                <option value="avatar">{t('头像素材', 'Avatar')}</option>
+                                <option value="document">{t('文档附件', 'Document')}</option>
+                            </Select>
+                            <Button disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+                                <Upload className="size-4" />
+                                {uploading
+                                    ? t('正在上传...', 'Uploading...')
+                                    : t(
+                                          `上传文件 (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
+                                          `Upload (≤${(maxUploadKB / 1024).toFixed(1)}MB)`,
+                                      )}
+                            </Button>
+                            <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileUpload} />
+                        </div>
+                    </Can>
+                </div>
             }
         >
             <Card>
@@ -194,12 +222,16 @@ export default function MediaIndex({
                                                 </span>
                                             </div>
                                         )}
-                                        <Badge
-                                            variant="secondary"
-                                            className="absolute top-2.5 left-2.5 backdrop-blur-xs"
-                                        >
-                                            {item.category}
-                                        </Badge>
+                                        <div className="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between">
+                                            <Badge variant="secondary" className="backdrop-blur-xs">
+                                                {item.category}
+                                            </Badge>
+                                            {item.disk === 's3' && (
+                                                <Badge variant="brand" className="gap-1">
+                                                    <Cloud className="size-3" /> OSS
+                                                </Badge>
+                                            )}
+                                        </div>
                                     </div>
 
                                     <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">

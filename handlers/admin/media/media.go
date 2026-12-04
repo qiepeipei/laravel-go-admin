@@ -7,12 +7,12 @@ import (
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/adminauth"
+	"app/filestore"
 	"app/models"
 	"app/queryutil"
 	"app/settings"
@@ -28,6 +28,7 @@ type MediaFilters struct {
 
 type AttachmentView struct {
 	ID           int64     `json:"id"`
+	Disk         string    `json:"disk"`
 	Category     string    `json:"category"`
 	OriginalName string    `json:"original_name"`
 	Path         string    `json:"path"`
@@ -41,13 +42,14 @@ type AttachmentView struct {
 }
 
 func toAttachmentView(r *web.Request, a models.AdminAttachment) AttachmentView {
-	u, _ := storage.Use(a.Disk).URL(r, a.Path)
+	u := filestore.ResolveURL(r, a.Disk, a.Path)
 	uploader := "System"
 	if a.AdminUser != nil {
 		uploader = a.AdminUser.Name
 	}
 	return AttachmentView{
 		ID:           a.ID,
+		Disk:         a.Disk,
 		Category:     a.Category,
 		OriginalName: a.OriginalName,
 		Path:         a.Path,
@@ -99,8 +101,9 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Media/Index", inertia.Props{
-		"attachments": mapped,
-		"maxUploadKB": settings.Int(r, "upload.max_size_kb", 5120),
+		"attachments":   mapped,
+		"maxUploadKB":   settings.Int(r, "upload.max_size_kb", 5120),
+		"storageDriver": filestore.ActiveDriver(r),
 		"filters": map[string]string{
 			"search":   filters.Search,
 			"category": filters.Category,
@@ -160,10 +163,9 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("file", "不支持上传该格式文件（当前允许后缀："+allowedRaw+"）。")
 	}
 
-	publicDisk := storage.Use("public")
-	storedPath, err := form.File.Store(r, publicDisk, "uploads/"+category)
+	diskName, storedPath, _, err := filestore.StoreUpload(r, form.File, "uploads/"+category)
 	if err != nil {
-		return web.Fail(err)
+		return web.Invalid("file", err.Error())
 	}
 
 	var adminID *int64
@@ -174,7 +176,7 @@ func Store(r *web.Request) *web.Response {
 
 	att := models.AdminAttachment{
 		AdminUserID:  adminID,
-		Disk:         "public",
+		Disk:         diskName,
 		Category:     category,
 		OriginalName: form.File.Name,
 		Path:         storedPath,
@@ -183,7 +185,7 @@ func Store(r *web.Request) *web.Response {
 		SizeBytes:    form.File.Size,
 	}
 	if err := model.Create(r, &att); err != nil {
-		_ = publicDisk.Delete(r, storedPath)
+		_ = filestore.Delete(r, diskName, storedPath)
 		return web.Fail(err)
 	}
 
@@ -210,7 +212,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err := model.Delete(r, &att); err != nil {
 		return web.Fail(err)
 	}
-	_ = storage.Use(disk).Delete(r, path)
+	_ = filestore.Delete(r, disk, path)
 
 	inertia.Flash(r, "toast", "文件已删除。")
 	return web.Back()
